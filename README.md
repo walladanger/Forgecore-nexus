@@ -4,8 +4,9 @@
 
 ForgeCore Nexus is the central desktop application for discovering, monitoring, benchmarking, validating, and optimizing local-AI hardware, models, runtimes, agents, MCP servers, and skills.
 
-This repository contains the Phase 0 foundation and development milestone 2
-(roadmap Phase 1: read-only monitoring and discovery):
+This repository contains the Phase 0 foundation, development milestone 2
+(roadmap Phase 1: read-only monitoring and discovery), and the Stage 2 safe
+configuration foundation:
 
 - C# and .NET 8
 - Avalonia desktop UI with MVVM-style view models
@@ -21,15 +22,19 @@ This repository contains the Phase 0 foundation and development milestone 2
 - Mock telemetry fallback on non-Windows development hosts
 - Timestamped telemetry contracts with source, confidence, units, and device identity
 - SQLite migration and metric persistence
-- Configuration transaction contracts and early-phase safety policy
+- Safe configuration transaction engine with allowlist and secret rejection
+- Preflight, backup, atomic apply, readback, health, smoke test, audit, and rollback
+- SQLite configuration audit history and profile persistence
+- Nexus-owned sandbox adapter for end-to-end verification without live system writes
 - Windows and Linux platform boundaries
 - NVIDIA, AMD, runtime, agent, power, benchmark, and plugin project boundaries
 - xUnit tests for telemetry, cancellation, configuration states, and SQLite round trips
 
-This milestone reads operating-system counters, invokes NVIDIA's read-only query
-interface, and performs local Ollama GET requests. It does not modify runtime
-settings, install models, restart services, tune hardware, or perform destructive
-operations.
+The monitoring milestone reads operating-system counters, invokes NVIDIA's
+read-only query interface, and performs local Ollama GET requests. Stage 2 adds a
+configuration engine, but the only enabled adapter writes to a Nexus-owned
+sandbox file. It does not yet modify Ollama, Codex, GPU, service, driver, or
+Windows settings.
 
 ## Build on Windows
 
@@ -61,3 +66,4 @@ Visual Studio is optional. The solution can be built entirely from PowerShell an
 - `docs/SAFETY_AND_VALIDATION.md`
 - `docs/METRICS_CATALOG.md`
 - `docs/IMPLEMENTATION_STATUS.md`
+- `docs/STAGE_2_SAFE_CONFIGURATION.md`

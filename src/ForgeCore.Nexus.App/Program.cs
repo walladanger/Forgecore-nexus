@@ -1,5 +1,6 @@
 using Avalonia;
 using ForgeCore.Nexus.Agent.Codex;
+using ForgeCore.Nexus.Configuration;
 using ForgeCore.Nexus.Contracts;
 using ForgeCore.Nexus.Core;
 using ForgeCore.Nexus.Gpu.Nvidia;
@@ -38,6 +39,16 @@ internal static class Program
         services.AddSingleton<TelemetrySamplingService>();
         services.AddSingleton(_ => new SqliteTelemetryRepository(
             Path.Combine(AppContext.BaseDirectory, "data", NexusConstants.DatabaseFileName)));
+        services.AddSingleton(_ => new SqliteConfigurationRepository(
+            Path.Combine(AppContext.BaseDirectory, "data", NexusConstants.DatabaseFileName)));
+        services.AddSingleton<IConfigurationAuditStore>(
+            provider => provider.GetRequiredService<SqliteConfigurationRepository>());
+        services.AddSingleton<IConfigurationProfileStore>(
+            provider => provider.GetRequiredService<SqliteConfigurationRepository>());
+        services.AddSingleton<IConfigurationAdapter>(_ => new SandboxConfigurationAdapter(
+            Path.Combine(AppContext.BaseDirectory, "data", "configuration-sandbox")));
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IConfigurationTransactionHandler, SafeConfigurationTransactionHandler>();
         services.AddSingleton<TelemetryCsvExporter>();
         services.AddSingleton<OllamaDiscoveryProvider>();
         services.AddSingleton<IRuntimeDiscoveryProvider>(provider => provider.GetRequiredService<OllamaDiscoveryProvider>());
