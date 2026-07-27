@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../ForgeCore.Nexus.Contracts/ForgeCore.Nexus.Contracts.csproj" />
+    <ProjectReference Include="../ForgeCore.Nexus.Core/ForgeCore.Nexus.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,35 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ForgeCore.Nexus.App.App"
+             RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="Border.metric-card">
+      <Setter Property="Background" Value="#171C24" />
+      <Setter Property="BorderBrush" Value="#2C3542" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="20" />
+      <Setter Property="Margin" Value="6" />
+      <Setter Property="MinWidth" Value="180" />
+      <Setter Property="MinHeight" Value="180" />
+    </Style>
+    <Style Selector="Border.summary-card">
+      <Setter Property="Background" Value="#121821" />
+      <Setter Property="BorderBrush" Value="#25303D" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14" />
+    </Style>
+    <Style Selector="TextBlock.summary-label">
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="#62D6A5" />
+    </Style>
+    <Style Selector="TextBlock.summary-value">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="#DCE3EA" />
+      <Setter Property="Margin" Value="0,5,0,0" />
+    </Style>
+  </Application.Styles>
+</Application>

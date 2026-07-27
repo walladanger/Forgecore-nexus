@@ -1,0 +1,76 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:ForgeCore.Nexus.App"
+        x:Class="ForgeCore.Nexus.App.MainWindow"
+        Title="ForgeCore Nexus"
+        Width="1180"
+        Height="760"
+        MinWidth="860"
+        MinHeight="600"
+        Background="#0C1016">
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="30">
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="6,0,6,18">
+      <StackPanel Spacing="4">
+        <TextBlock Text="FORGECORE NEXUS" FontSize="13" FontWeight="SemiBold" Foreground="#62D6A5" />
+        <TextBlock Text="System Telemetry" FontSize="30" FontWeight="Bold" Foreground="#F4F7FA" />
+        <TextBlock Text="Read-only discovery and monitoring" FontSize="14" Foreground="#9BA7B6" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+        <Button Content="Compact widget" Click="OnWidgetClicked" />
+        <Button Content="Export CSV" Click="OnExportClicked" />
+      </StackPanel>
+    </Grid>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,*,*" Margin="6,0,6,18" ColumnSpacing="10">
+      <Border Classes="summary-card">
+        <StackPanel>
+          <TextBlock Text="HARDWARE" Classes="summary-label" />
+          <TextBlock Text="{Binding HardwareSummary}" Classes="summary-value" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="1" Classes="summary-card">
+        <StackPanel>
+          <TextBlock Text="OLLAMA" Classes="summary-label" />
+          <TextBlock Text="{Binding OllamaStatus}" Classes="summary-value" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="2" Classes="summary-card">
+        <StackPanel>
+          <TextBlock Text="CODEX" Classes="summary-label" />
+          <TextBlock Text="{Binding CodexStatus}" Classes="summary-value" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <ScrollViewer Grid.Row="2">
+      <ItemsControl ItemsSource="{Binding Cards}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="3" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Classes="metric-card">
+              <Grid RowDefinitions="Auto,Auto,*,Auto">
+                <TextBlock Grid.Row="0" Text="{Binding Label}" FontSize="14" Foreground="#A8B4C2" />
+                <TextBlock Grid.Row="1" Text="{Binding DeviceName}" FontSize="11" Foreground="#657181" TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Row="2" Margin="0,12,0,10">
+                  <TextBlock Text="{Binding DisplayValue}" FontSize="30" FontWeight="Bold" Foreground="#F4F7FA" />
+                  <local:Sparkline Height="34" Margin="0,10,0,0" Values="{Binding History}" />
+                </StackPanel>
+                <TextBlock Grid.Row="3" Text="{Binding Source}" FontSize="10" FontWeight="SemiBold" Foreground="#62D6A5" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+    <Grid Grid.Row="3" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" Margin="6,18,6,0">
+      <TextBlock Text="{Binding Status}" Foreground="#9BA7B6" />
+      <TextBlock Grid.Column="1" Text="Build. Measure. Optimize." Foreground="#657181" />
+      <TextBlock Grid.Row="1" Text="{Binding ProviderStatus}" Foreground="#657181" Margin="0,4,0,0" />
+    </Grid>
+  </Grid>
+</Window>
