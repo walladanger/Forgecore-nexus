@@ -21,20 +21,20 @@
       </StackPanel>
     </Grid>
 
-    <Grid Grid.Row="1" ColumnDefinitions="*,*,*" Margin="6,0,6,18" ColumnSpacing="10">
+    <Grid Grid.Row="1" ColumnDefinitions="*,10,*,10,*" Margin="6,0,6,18">
       <Border Classes="summary-card">
         <StackPanel>
           <TextBlock Text="HARDWARE" Classes="summary-label" />
           <TextBlock Text="{Binding HardwareSummary}" Classes="summary-value" />
         </StackPanel>
       </Border>
-      <Border Grid.Column="1" Classes="summary-card">
+      <Border Grid.Column="2" Classes="summary-card">
         <StackPanel>
           <TextBlock Text="OLLAMA" Classes="summary-label" />
           <TextBlock Text="{Binding OllamaStatus}" Classes="summary-value" TextWrapping="Wrap" />
         </StackPanel>
       </Border>
-      <Border Grid.Column="2" Classes="summary-card">
+      <Border Grid.Column="4" Classes="summary-card">
         <StackPanel>
           <TextBlock Text="CODEX" Classes="summary-label" />
           <TextBlock Text="{Binding CodexStatus}" Classes="summary-value" TextWrapping="Wrap" />
