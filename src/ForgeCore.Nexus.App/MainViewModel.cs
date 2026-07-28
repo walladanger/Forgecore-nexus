@@ -19,6 +19,24 @@ public sealed class MainViewModel(
     TelemetryCsvExporter csvExporter,
     ILogger<MainViewModel> logger) : ObservableObject, IDisposable
 {
+    private static readonly Action<ILogger, Exception?> LogCsvExportFailed =
+        LoggerMessage.Define(
+            LogLevel.Error,
+            new EventId(1, nameof(LogCsvExportFailed)),
+            "Telemetry CSV export failed.");
+
+    private static readonly Action<ILogger, Exception?> LogSamplingStopped =
+        LoggerMessage.Define(
+            LogLevel.Information,
+            new EventId(2, nameof(LogSamplingStopped)),
+            "Telemetry sampling stopped normally.");
+
+    private static readonly Action<ILogger, Exception?> LogSamplingFailed =
+        LoggerMessage.Define(
+            LogLevel.Error,
+            new EventId(3, nameof(LogSamplingFailed)),
+            "Telemetry initialization or sampling failed.");
+
     private readonly CancellationTokenSource _stopping = new();
     private readonly Dictionary<Guid, HardwareDevice> _devices = [];
     private readonly Dictionary<Guid, MetricDescriptor> _descriptors = [];
@@ -86,7 +104,7 @@ public sealed class MainViewModel(
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "Telemetry CSV export failed.");
+            LogCsvExportFailed(logger, exception);
             await Dispatcher.UIThread.InvokeAsync(() => Status = $"CSV export failed: {exception.Message}");
         }
     }
@@ -152,11 +170,11 @@ public sealed class MainViewModel(
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            logger.LogInformation("Telemetry sampling stopped normally.");
+            LogSamplingStopped(logger, null);
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "Telemetry initialization or sampling failed.");
+            LogSamplingFailed(logger, exception);
             await Dispatcher.UIThread.InvokeAsync(() => Status = $"Telemetry unavailable: {exception.Message}");
         }
     }
