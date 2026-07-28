@@ -15,6 +15,7 @@ public sealed class MainViewModel(
     IRuntimeDiscoveryProvider runtimeDiscoveryProvider,
     IAgentDiscoveryProvider agentDiscoveryProvider,
     SqliteTelemetryRepository repository,
+    SqliteConfigurationRepository configurationRepository,
     TelemetryCsvExporter csvExporter,
     ILogger<MainViewModel> logger) : ObservableObject, IDisposable
 {
@@ -95,6 +96,7 @@ public sealed class MainViewModel(
         try
         {
             await repository.InitializeAsync(cancellationToken).ConfigureAwait(false);
+            await configurationRepository.InitializeAsync(cancellationToken).ConfigureAwait(false);
             var hardwareTask = inventoryProvider.DiscoverAsync(cancellationToken);
             var descriptorsTask = catalogProvider.DiscoverMetricsAsync(cancellationToken);
             var runtimeTask = runtimeDiscoveryProvider.DiscoverAsync(cancellationToken);
