@@ -1,5 +1,6 @@
 using ForgeCore.Nexus.Contracts;
 using ForgeCore.Nexus.Infrastructure;
+using Microsoft.Data.Sqlite;
 using Xunit;
 
 namespace ForgeCore.Nexus.Infrastructure.Tests;
@@ -59,6 +60,7 @@ public sealed class SqliteConfigurationRepositoryTests
         }
         finally
         {
+            SqliteConnection.ClearAllPools();
             if (Directory.Exists(directory))
             {
                 Directory.Delete(directory, recursive: true);
@@ -90,6 +92,7 @@ public sealed class SqliteConfigurationRepositoryTests
         }
         finally
         {
+            SqliteConnection.ClearAllPools();
             if (Directory.Exists(directory))
             {
                 Directory.Delete(directory, recursive: true);
