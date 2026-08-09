@@ -1,0 +1,50 @@
+name: ForgeCore Nexus build and test
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+      - agent/stage-2-safe-configuration
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: .NET 8 / Windows
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Show .NET environment
+        run: dotnet --info
+
+      - name: Restore dependencies
+        run: dotnet restore ForgeCore.Nexus.sln
+
+      - name: Build Release solution
+        run: dotnet build ForgeCore.Nexus.sln --configuration Release --no-restore
+
+      - name: Run tests
+        run: dotnet test ForgeCore.Nexus.sln --configuration Release --no-build --logger "trx" --results-directory TestResults --collect "XPlat Code Coverage"
+
+      - name: Preserve test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: forgecore-nexus-test-results
+          path: TestResults
+          if-no-files-found: warn
+          retention-days: 14
