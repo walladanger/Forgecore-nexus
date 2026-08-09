@@ -114,7 +114,8 @@ public sealed class SqliteConfigurationRepository :
         }
 
         if (profile.Settings.Any(pair =>
-                LooksSensitive(pair.Key) || LooksLikeSecretValue(pair.Value)))
+                ConfigurationSecretDetector.LooksSensitiveKey(pair.Key) ||
+                ConfigurationSecretDetector.LooksLikeSecretValue(pair.Value)))
         {
             throw new InvalidOperationException(
                 "Configuration profiles cannot contain credential or secret settings.");
@@ -223,21 +224,4 @@ public sealed class SqliteConfigurationRepository :
                 CultureInfo.InvariantCulture,
                 DateTimeStyles.RoundtripKind));
     }
-
-    private static bool LooksSensitive(string key) =>
-        key.Contains("password", StringComparison.OrdinalIgnoreCase) ||
-        key.Contains("secret", StringComparison.OrdinalIgnoreCase) ||
-        key.Contains("token", StringComparison.OrdinalIgnoreCase) ||
-        key.Contains("api-key", StringComparison.OrdinalIgnoreCase) ||
-        key.Contains("api_key", StringComparison.OrdinalIgnoreCase) ||
-        key.Contains("private-key", StringComparison.OrdinalIgnoreCase) ||
-        key.Contains("private_key", StringComparison.OrdinalIgnoreCase) ||
-        key.Contains("credential", StringComparison.OrdinalIgnoreCase);
-
-    private static bool LooksLikeSecretValue(string value) =>
-        value.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) ||
-        value.StartsWith("sk-", StringComparison.OrdinalIgnoreCase) ||
-        value.StartsWith("ghp_", StringComparison.OrdinalIgnoreCase) ||
-        value.StartsWith("github_pat_", StringComparison.OrdinalIgnoreCase) ||
-        value.StartsWith("-----BEGIN PRIVATE KEY-----", StringComparison.OrdinalIgnoreCase);
 }

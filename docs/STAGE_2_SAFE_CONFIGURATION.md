@@ -53,7 +53,14 @@ SQLite stores:
 - named configuration profiles and their non-secret settings
 
 Audit events do not store requested values, previous values, or backup contents.
-Credential-like profile keys are rejected.
+
+`ConfigurationSecretDetector` is the single credential screen used by the safety
+policy, the in-memory profile store, and the SQLite profile store. It rejects
+credential-like keys, known provider token prefixes, PEM blocks, JSON web
+tokens, hex digests, and long opaque high-entropy tokens. It is a best-effort
+screen, not a guarantee: a credential shaped like an ordinary short value can
+still pass, so no setting may hold a real credential until Nexus stores secrets
+through operating-system credential storage.
 
 ## Not enabled
 

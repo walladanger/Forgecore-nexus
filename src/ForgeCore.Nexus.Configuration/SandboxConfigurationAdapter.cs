@@ -218,72 +218,75 @@ public sealed class SandboxConfigurationAdapter : IConfigurationAdapter
         }
     }
 
-    private static string? ValidateSetting(ConfigurationChange change)
-    {
-        switch (change.Key)
+    /// <summary>
+    /// Value rules are keyed case-insensitively so that a differently capitalised setting name,
+    /// which the safety policy and the state dictionary both accept, cannot skip validation.
+    /// </summary>
+    private static readonly Dictionary<string, Func<string, string?>> ValueRules =
+        new Dictionary<string, Func<string, string?>>(StringComparer.OrdinalIgnoreCase)
         {
-            case ContextTargetKey:
-                return int.TryParse(change.RequestedValue, NumberStyles.None, CultureInfo.InvariantCulture, out var context) &&
-                       context is >= 512 and <= 2_097_152
+            [ContextTargetKey] = value =>
+                int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var context) &&
+                context is >= 512 and <= 2_097_152
                     ? null
-                    : "Context target must be an integer between 512 and 2097152.";
+                    : "Context target must be an integer between 512 and 2097152.",
 
-            case ParallelRequestsKey:
-                return int.TryParse(change.RequestedValue, NumberStyles.None, CultureInfo.InvariantCulture, out var parallel) &&
-                       parallel is >= 1 and <= 64
+            [ParallelRequestsKey] = value =>
+                int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var parallel) &&
+                parallel is >= 1 and <= 64
                     ? null
-                    : "Parallel request count must be an integer between 1 and 64.";
+                    : "Parallel request count must be an integer between 1 and 64.",
 
-            case LocalEndpointKey:
-                if (!Uri.TryCreate(change.RequestedValue, UriKind.Absolute, out var endpoint) ||
-                    (!endpoint.Scheme.Equals(Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase) &&
-                     !endpoint.Scheme.Equals(Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)) ||
-                    !IsLoopbackHost(endpoint.Host))
-                {
-                    return "Stage 2 local endpoints must use HTTP or HTTPS on localhost or a loopback address.";
-                }
+            [LocalEndpointKey] = value =>
+                Uri.TryCreate(value, UriKind.Absolute, out var endpoint) &&
+                (endpoint.Scheme.Equals(Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase) ||
+                 endpoint.Scheme.Equals(Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)) &&
+                IsLoopbackHost(endpoint.Host)
+                    ? null
+                    : "Stage 2 local endpoints must use HTTP or HTTPS on localhost or a loopback address.",
 
-                return null;
-
-            case VisibleGpusKey:
-                var gpuIds = change.RequestedValue.Split(
+            [VisibleGpusKey] = value =>
+            {
+                var gpuIds = value.Split(
                     ',',
                     StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
                 return gpuIds.Length > 0 &&
-                       gpuIds.All(value => int.TryParse(
-                           value,
+                       gpuIds.All(id => int.TryParse(
+                           id,
                            NumberStyles.None,
                            CultureInfo.InvariantCulture,
-                           out var id) && id >= 0)
+                           out var index) && index >= 0)
                     ? null
                     : "Visible GPU selection must be a comma-separated list of zero-based GPU indexes.";
+            },
 
-            case ModelStoragePathKey:
-                return Path.IsPathFullyQualified(change.RequestedValue)
+            [ModelStoragePathKey] = value =>
+                Path.IsPathFullyQualified(value)
                     ? null
-                    : "Model storage path must be fully qualified.";
+                    : "Model storage path must be fully qualified.",
 
-            case KeepAliveKey:
-                return change.RequestedValue is "0" or "-1" ||
-                       TimeSpan.TryParse(change.RequestedValue, CultureInfo.InvariantCulture, out _)
+            [KeepAliveKey] = value =>
+                value is "0" or "-1" ||
+                TimeSpan.TryParse(value, CultureInfo.InvariantCulture, out _)
                     ? null
-                    : "Keep-alive must be 0, -1, or an invariant time span such as 00:05:00.";
+                    : "Keep-alive must be 0, -1, or an invariant time span such as 00:05:00.",
 
-            case CodexProfileKey:
-                return change.RequestedValue.Equals("local", StringComparison.OrdinalIgnoreCase) ||
-                       change.RequestedValue.Equals("hosted", StringComparison.OrdinalIgnoreCase)
+            [CodexProfileKey] = value =>
+                value.Equals("local", StringComparison.OrdinalIgnoreCase) ||
+                value.Equals("hosted", StringComparison.OrdinalIgnoreCase)
                     ? null
-                    : "Codex profile must be 'local' or 'hosted'.";
+                    : "Codex profile must be 'local' or 'hosted'.",
 
-            case SelectedModelKey:
-                return change.RequestedValue.Length <= 256
+            [SelectedModelKey] = value =>
+                value.Length <= 256
                     ? null
-                    : "Selected model name cannot exceed 256 characters.";
+                    : "Selected model name cannot exceed 256 characters."
+        };
 
-            default:
-                return null;
-        }
-    }
+    private static string? ValidateSetting(ConfigurationChange change) =>
+        ValueRules.TryGetValue(change.Key, out var rule)
+            ? rule(change.RequestedValue)
+            : $"Setting '{change.Key}' is not supported by the sandbox adapter.";
 
     private static bool IsLoopbackHost(string host) =>
         host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||

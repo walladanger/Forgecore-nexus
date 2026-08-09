@@ -18,27 +18,6 @@ public static class ConfigurationSafetyPolicy
             "os-security"
         };
 
-    private static readonly string[] SensitiveKeyFragments =
-    [
-        "password",
-        "secret",
-        "token",
-        "api-key",
-        "api_key",
-        "private-key",
-        "private_key",
-        "credential"
-    ];
-
-    private static readonly string[] SensitiveValuePrefixes =
-    [
-        "Bearer ",
-        "sk-",
-        "ghp_",
-        "github_pat_",
-        "-----BEGIN PRIVATE KEY-----"
-    ];
-
     public static ConfigurationSafetyValidation Validate(
         ConfigurationChangeSet changeSet,
         IConfigurationAdapter adapter)
@@ -128,12 +107,10 @@ public static class ConfigurationSafetyPolicy
     }
 
     public static bool LooksSensitive(string key) =>
-        SensitiveKeyFragments.Any(fragment =>
-            key.Contains(fragment, StringComparison.OrdinalIgnoreCase));
+        ConfigurationSecretDetector.LooksSensitiveKey(key);
 
     public static bool LooksLikeSecretValue(string value) =>
-        SensitiveValuePrefixes.Any(prefix =>
-            value.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+        ConfigurationSecretDetector.LooksLikeSecretValue(value);
 }
 
 public sealed record ConfigurationSafetyValidation(
