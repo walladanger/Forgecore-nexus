@@ -6,6 +6,7 @@
     <PackageReference Include="xunit.runner.visualstudio"><PrivateAssets>all</PrivateAssets></PackageReference>
     <PackageReference Include="coverlet.collector"><PrivateAssets>all</PrivateAssets></PackageReference>
     <ProjectReference Include="../../src/ForgeCore.Nexus.Core/ForgeCore.Nexus.Core.csproj" />
+    <ProjectReference Include="../../src/ForgeCore.Nexus.Benchmarks/ForgeCore.Nexus.Benchmarks.csproj" />
     <ProjectReference Include="../../src/ForgeCore.Nexus.Runtime.Ollama/ForgeCore.Nexus.Runtime.Ollama.csproj" />
   </ItemGroup>
 </Project>
