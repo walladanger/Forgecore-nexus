@@ -55,6 +55,6 @@ public static partial class VllmBenchmarkParser
     [GeneratedRegex(@"Avg latency:\s*(?<value>[0-9]+(?:\.[0-9]+)?)\s+seconds", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex AverageLatencyRegex();
 
-    [GeneratedRegex(@"(?<percentile>10|50|75|90|99)% percentile latency:\s*(?<value>[0-9]+(?:\.[0-9]+)?)\s+seconds", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(?<percentile>10|25|50|75|90|99)% percentile latency:\s*(?<value>[0-9]+(?:\.[0-9]+)?)\s+seconds", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex PercentileLatencyRegex();
 }
