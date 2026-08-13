@@ -1,5 +1,6 @@
 using Avalonia;
 using ForgeCore.Nexus.Agent.Codex;
+using ForgeCore.Nexus.Benchmarks;
 using ForgeCore.Nexus.Configuration;
 using ForgeCore.Nexus.Contracts;
 using ForgeCore.Nexus.Core;
@@ -49,6 +50,8 @@ internal static class Program
             Path.Combine(AppContext.BaseDirectory, "data", "configuration-sandbox")));
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IConfigurationTransactionHandler, SafeConfigurationTransactionHandler>();
+        services.AddSingleton<BenchmarkRunner>();
+        services.AddSingleton<ProcessBenchmarkExecutor>();
         services.AddSingleton<TelemetryCsvExporter>();
         services.AddSingleton<OllamaDiscoveryProvider>();
         services.AddSingleton<IRuntimeDiscoveryProvider>(provider => provider.GetRequiredService<OllamaDiscoveryProvider>());
