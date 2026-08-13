@@ -61,6 +61,7 @@ public static class VllmBenchmarkProfiles
             new("output_tokens_per_second", "Output tokens per second", "tok/s", BenchmarkResultDirection.HigherIsBetter),
             new("average_latency_seconds", "Average latency", "s", BenchmarkResultDirection.LowerIsBetter),
             new("p10_latency_seconds", "P10 latency", "s", BenchmarkResultDirection.LowerIsBetter),
+            new("p25_latency_seconds", "P25 latency", "s", BenchmarkResultDirection.LowerIsBetter),
             new("p50_latency_seconds", "P50 latency", "s", BenchmarkResultDirection.LowerIsBetter),
             new("p75_latency_seconds", "P75 latency", "s", BenchmarkResultDirection.LowerIsBetter),
             new("p90_latency_seconds", "P90 latency", "s", BenchmarkResultDirection.LowerIsBetter),
