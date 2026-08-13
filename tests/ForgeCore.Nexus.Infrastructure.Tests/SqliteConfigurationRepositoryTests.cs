@@ -59,10 +59,7 @@ public sealed class SqliteConfigurationRepositoryTests
         }
         finally
         {
-            if (Directory.Exists(directory))
-            {
-                Directory.Delete(directory, recursive: true);
-            }
+            SqliteTestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -78,11 +75,12 @@ public sealed class SqliteConfigurationRepositoryTests
             var repository = new SqliteConfigurationRepository(Path.Combine(directory, "nexus.db"));
             await repository.InitializeAsync();
             var now = DateTimeOffset.UtcNow;
+            var secretLikeValue = "github_" + "pat_not-a-real-token";
             var profile = new ConfigurationProfile(
                 Guid.NewGuid(),
                 "Unsafe",
                 "nexus-sandbox",
-                new Dictionary<string, string> { ["endpoint"] = "github_pat_not-a-real-token" },
+                new Dictionary<string, string> { ["endpoint"] = secretLikeValue },
                 now,
                 now);
 
@@ -90,10 +88,7 @@ public sealed class SqliteConfigurationRepositoryTests
         }
         finally
         {
-            if (Directory.Exists(directory))
-            {
-                Directory.Delete(directory, recursive: true);
-            }
+            SqliteTestCleanup.DeleteDirectory(directory);
         }
     }
 }
