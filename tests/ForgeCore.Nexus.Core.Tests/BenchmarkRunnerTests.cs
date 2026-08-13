@@ -14,7 +14,7 @@ public sealed class BenchmarkRunnerTests
 
         Assert.Equal(BenchmarkRunStatus.Completed, result.Status);
         Assert.Equal(4, result.Trials.Count);
-        Assert.Single(result.Trials.Where(trial => trial.IsWarmup));
+        Assert.Single(result.Trials, trial => trial.IsWarmup);
         Assert.Equal(3, result.Trials.Count(trial => !trial.IsWarmup));
         Assert.Equal(BenchmarkConfidence.High, result.Statistics["tokens_per_second"].Confidence);
         Assert.Equal(result.RunId, result.TelemetrySessionId);
