@@ -39,7 +39,7 @@ public sealed class BenchmarkLoggingTests
         Assert.Contains(logger.Messages, message => message.Contains("Benchmark process starting", StringComparison.Ordinal));
         Assert.Contains(logger.Messages, message => message.Contains("[redacted]", StringComparison.Ordinal));
         Assert.Contains(logger.Messages, message => message.Contains("Benchmark process completed", StringComparison.Ordinal));
-        Assert.False(logger.Messages.Any(message => message.Contains("super-secret", StringComparison.Ordinal)));
+        Assert.DoesNotContain("super-secret", string.Join(Environment.NewLine, logger.Messages), StringComparison.Ordinal);
     }
 
     private sealed class StableBenchmarkWorkload : IBenchmarkWorkload
