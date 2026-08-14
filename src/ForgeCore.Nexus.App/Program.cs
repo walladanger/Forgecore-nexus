@@ -1,5 +1,6 @@
 using Avalonia;
 using ForgeCore.Nexus.Agent.Codex;
+using ForgeCore.Nexus.App.Logging;
 using ForgeCore.Nexus.Benchmarks;
 using ForgeCore.Nexus.Configuration;
 using ForgeCore.Nexus.Contracts;
@@ -31,23 +32,28 @@ internal static class Program
 
     private static ServiceProvider ConfigureServices()
     {
+        var dataDirectory = Path.Combine(AppContext.BaseDirectory, "data");
         var services = new ServiceCollection();
-        services.AddLogging(builder => builder.AddConsole());
+        services.AddLogging(builder =>
+        {
+            builder.AddConsole();
+            builder.AddProvider(new FileLoggerProvider(Path.Combine(dataDirectory, "logs", "forgecore-nexus.log")));
+        });
         services.AddSingleton(_ => CreateTelemetryProvider());
         services.AddSingleton<ITelemetryProvider>(provider => provider.GetRequiredService<ResilientTelemetryProvider>());
         services.AddSingleton<IHardwareInventoryProvider>(provider => provider.GetRequiredService<ResilientTelemetryProvider>());
         services.AddSingleton<ITelemetryCatalogProvider>(provider => provider.GetRequiredService<ResilientTelemetryProvider>());
         services.AddSingleton<TelemetrySamplingService>();
         services.AddSingleton(_ => new SqliteTelemetryRepository(
-            Path.Combine(AppContext.BaseDirectory, "data", NexusConstants.DatabaseFileName)));
+            Path.Combine(dataDirectory, NexusConstants.DatabaseFileName)));
         services.AddSingleton(_ => new SqliteConfigurationRepository(
-            Path.Combine(AppContext.BaseDirectory, "data", NexusConstants.DatabaseFileName)));
+            Path.Combine(dataDirectory, NexusConstants.DatabaseFileName)));
         services.AddSingleton<IConfigurationAuditStore>(
             provider => provider.GetRequiredService<SqliteConfigurationRepository>());
         services.AddSingleton<IConfigurationProfileStore>(
             provider => provider.GetRequiredService<SqliteConfigurationRepository>());
         services.AddSingleton<IConfigurationAdapter>(_ => new SandboxConfigurationAdapter(
-            Path.Combine(AppContext.BaseDirectory, "data", "configuration-sandbox")));
+            Path.Combine(dataDirectory, "configuration-sandbox")));
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IConfigurationTransactionHandler, SafeConfigurationTransactionHandler>();
         services.AddSingleton<BenchmarkRunner>();
