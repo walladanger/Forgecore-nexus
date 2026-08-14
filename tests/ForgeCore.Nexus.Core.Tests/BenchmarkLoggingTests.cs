@@ -29,7 +29,7 @@ public sealed class BenchmarkLoggingTests
         var toolPath = OperatingSystem.IsWindows()
             ? Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe"
             : "/bin/sh";
-        IReadOnlyList<string> arguments = OperatingSystem.IsWindows()
+        string[] arguments = OperatingSystem.IsWindows()
             ? ["/c", "echo benchmark-ok", "--api-key", "super-secret"]
             : ["-c", "printf benchmark-ok", "--api-key", "super-secret"];
 
@@ -39,7 +39,7 @@ public sealed class BenchmarkLoggingTests
         Assert.Contains(logger.Messages, message => message.Contains("Benchmark process starting", StringComparison.Ordinal));
         Assert.Contains(logger.Messages, message => message.Contains("[redacted]", StringComparison.Ordinal));
         Assert.Contains(logger.Messages, message => message.Contains("Benchmark process completed", StringComparison.Ordinal));
-        Assert.DoesNotContain(logger.Messages, message => message.Contains("super-secret", StringComparison.Ordinal));
+        Assert.False(logger.Messages.Any(message => message.Contains("super-secret", StringComparison.Ordinal)));
     }
 
     private sealed class StableBenchmarkWorkload : IBenchmarkWorkload
