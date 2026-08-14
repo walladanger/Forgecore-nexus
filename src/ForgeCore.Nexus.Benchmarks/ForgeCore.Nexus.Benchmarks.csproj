@@ -2,5 +2,8 @@
   <PropertyGroup>
     <NoWarn>$(NoWarn);CA1822;CA1859;CA2208</NoWarn>
   </PropertyGroup>
-  <ItemGroup><ProjectReference Include="../ForgeCore.Nexus.Contracts/ForgeCore.Nexus.Contracts.csproj" /></ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <ProjectReference Include="../ForgeCore.Nexus.Contracts/ForgeCore.Nexus.Contracts.csproj" />
+  </ItemGroup>
 </Project>
