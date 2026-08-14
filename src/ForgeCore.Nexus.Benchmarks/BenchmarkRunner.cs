@@ -164,8 +164,8 @@ public sealed partial class BenchmarkRunner
 
             var completedAt = _timeProvider.GetUtcNow();
             var measuredTrialCount = trials.Count(trial => !trial.IsWarmup);
-            var primaryConfidence = statistics.TryGetValue(definition.PrimaryMetricKey, out var primaryStatistics)
-                ? primaryStatistics.Confidence.ToString()
+            var primaryConfidence = statistics.TryGetValue(definition.PrimaryMetricKey, out var finalPrimaryStatistics)
+                ? finalPrimaryStatistics.Confidence.ToString()
                 : BenchmarkConfidence.Unknown.ToString();
             BenchmarkRunCompleted(
                 _logger,
