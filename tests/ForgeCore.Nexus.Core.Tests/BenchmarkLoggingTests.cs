@@ -30,8 +30,8 @@ public sealed class BenchmarkLoggingTests
             ? Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe"
             : "/bin/sh";
         string[] arguments = OperatingSystem.IsWindows()
-            ? ["/c", "echo benchmark-ok", "--api-key", "super-secret"]
-            : ["-c", "printf benchmark-ok", "--api-key", "super-secret"];
+            ? ["/c", "rem", "--api-key", "super-secret"]
+            : ["-c", ":", "--api-key", "super-secret"];
 
         var result = await executor.RunAsync(toolPath, arguments, null, CancellationToken.None);
 
