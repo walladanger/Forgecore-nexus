@@ -4,7 +4,7 @@ namespace ForgeCore.Nexus.Configuration;
 
 public sealed class SafeConfigurationTransactionHandler : IConfigurationTransactionHandler
 {
-    private readonly IReadOnlyDictionary<string, IConfigurationAdapter> _adapters;
+    private readonly Dictionary<string, IConfigurationAdapter> _adapters;
     private readonly IConfigurationAuditStore _auditStore;
     private readonly TimeProvider _timeProvider;
 

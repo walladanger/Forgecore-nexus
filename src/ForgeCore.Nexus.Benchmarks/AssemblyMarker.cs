@@ -1,2 +1,2 @@
 namespace ForgeCore.Nexus.Benchmarks;
-public sealed class AssemblyMarker { }
+public static class AssemblyMarker { }

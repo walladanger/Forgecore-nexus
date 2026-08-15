@@ -3,8 +3,8 @@ namespace ForgeCore.Nexus.Core;
 /// <summary>Maintains stable metric IDs, including IDs already persisted by the Phase 0 build.</summary>
 public static class MetricIdentity
 {
-    private static readonly IReadOnlyDictionary<string, Guid> LegacyIds =
-        new Dictionary<string, Guid>(StringComparer.Ordinal)
+    private static readonly Dictionary<string, Guid> LegacyIds =
+        new(StringComparer.Ordinal)
         {
             ["cpu.utilization"] = Guid.Parse("4a58465d-64a2-4a43-bd0c-f8f879d957cd"),
             ["ram.utilization"] = Guid.Parse("6876e300-4879-4f01-8e39-40e559924649"),

@@ -137,7 +137,7 @@ public sealed class OllamaDiscoveryProvider : IRuntimeDiscoveryProvider, IRuntim
         return null;
     }
 
-    private static IEnumerable<string> EnumerateSearchPaths() =>
+    private static string[] EnumerateSearchPaths() =>
         (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
         .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
@@ -152,7 +152,7 @@ public sealed class OllamaDiscoveryProvider : IRuntimeDiscoveryProvider, IRuntim
         var value = configured.Contains("://", StringComparison.Ordinal)
             ? configured
             : $"http://{configured}";
-        value = value.EndsWith("/", StringComparison.Ordinal) ? value : $"{value}/";
+        value = value.EndsWith('/') ? value : $"{value}/";
         return Uri.TryCreate(value, UriKind.Absolute, out var endpoint)
             ? endpoint
             : new Uri("http://127.0.0.1:11434/");

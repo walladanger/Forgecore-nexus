@@ -1,11 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><IsTestProject>true</IsTestProject><IsPackable>false</IsPackable></PropertyGroup>
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio"><PrivateAssets>all</PrivateAssets></PackageReference>
     <PackageReference Include="coverlet.collector"><PrivateAssets>all</PrivateAssets></PackageReference>
     <ProjectReference Include="../../src/ForgeCore.Nexus.Core/ForgeCore.Nexus.Core.csproj" />
+    <ProjectReference Include="../../src/ForgeCore.Nexus.Benchmarks/ForgeCore.Nexus.Benchmarks.csproj" />
     <ProjectReference Include="../../src/ForgeCore.Nexus.Runtime.Ollama/ForgeCore.Nexus.Runtime.Ollama.csproj" />
   </ItemGroup>
 </Project>

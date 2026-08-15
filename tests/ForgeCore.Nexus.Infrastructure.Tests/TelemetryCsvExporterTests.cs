@@ -41,10 +41,7 @@ public sealed class TelemetryCsvExporterTests
         }
         finally
         {
-            if (Directory.Exists(directory))
-            {
-                Directory.Delete(directory, recursive: true);
-            }
+            SqliteTestCleanup.DeleteDirectory(directory);
         }
     }
 }

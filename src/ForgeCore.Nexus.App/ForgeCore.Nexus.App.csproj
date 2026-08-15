@@ -2,6 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <NoWarn>$(NoWarn);CA1848</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" />
@@ -14,6 +15,7 @@
     <ProjectReference Include="../ForgeCore.Nexus.Core/ForgeCore.Nexus.Core.csproj" />
     <ProjectReference Include="../ForgeCore.Nexus.Contracts/ForgeCore.Nexus.Contracts.csproj" />
     <ProjectReference Include="../ForgeCore.Nexus.Configuration/ForgeCore.Nexus.Configuration.csproj" />
+    <ProjectReference Include="../ForgeCore.Nexus.Benchmarks/ForgeCore.Nexus.Benchmarks.csproj" />
     <ProjectReference Include="../ForgeCore.Nexus.Infrastructure/ForgeCore.Nexus.Infrastructure.csproj" />
     <ProjectReference Include="../ForgeCore.Nexus.Telemetry/ForgeCore.Nexus.Telemetry.csproj" />
     <ProjectReference Include="../ForgeCore.Nexus.Platform.Windows/ForgeCore.Nexus.Platform.Windows.csproj" />
