@@ -8,6 +8,7 @@ on:
     branches:
       - main
       - agent/stage-2-safe-configuration
+      - 'release/**'
   workflow_dispatch:
 
 permissions:
@@ -17,7 +18,7 @@ jobs:
   build-and-test:
     name: .NET 8 / Windows
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
 
     steps:
       - name: Check out source
@@ -40,12 +41,30 @@ jobs:
       - name: Run tests
         run: dotnet test ForgeCore.Nexus.sln --configuration Release --no-build --logger "trx" --results-directory TestResults --collect "XPlat Code Coverage"
 
+      - name: Publish ForgeCore Nexus 0.5.0 Windows x64
+        run: dotnet publish src/ForgeCore.Nexus.App/ForgeCore.Nexus.App.csproj --configuration Release --runtime win-x64 --self-contained true --output Artifacts/ForgeCore-Nexus-0.5.0-Windows-x64 -p:PublishSingleFile=false
+
+      - name: Add release documentation
+        shell: pwsh
+        run: |
+          Copy-Item README.md Artifacts/ForgeCore-Nexus-0.5.0-Windows-x64/README.md
+          Copy-Item VERSION Artifacts/ForgeCore-Nexus-0.5.0-Windows-x64/VERSION
+          Copy-Item docs Artifacts/ForgeCore-Nexus-0.5.0-Windows-x64/docs -Recurse
+
+      - name: Upload ForgeCore Nexus 0.5.0 Windows app
+        uses: actions/upload-artifact@v4
+        with:
+          name: ForgeCore-Nexus-0.5.0-Windows-x64
+          path: Artifacts/ForgeCore-Nexus-0.5.0-Windows-x64
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Preserve test results
         if: always()
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: forgecore-nexus-test-results
+          name: ForgeCore-Nexus-0.5.0-TestResults
           path: TestResults
           if-no-files-found: warn
           retention-days: 14

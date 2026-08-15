@@ -15,7 +15,9 @@ public sealed class MockTelemetryProvider : ITelemetryProvider, IHardwareInvento
     public static readonly DeviceIdentity RamDevice =
         new(Guid.Parse("809f9b16-b6f3-4185-827d-3caad130a7d2"), "mock:ram:0", "Mock System RAM", "ForgeCore");
     public static readonly DeviceIdentity GpuDevice =
-        new(Guid.Parse("cc7ea3da-f418-41eb-b828-e4fca9d8d336"), "mock:gpu:0", "Mock GPU", "ForgeCore");
+        new(Guid.Parse("cc7ea3da-f418-41eb-b828-e4fca9d8d336"), "mock:gpu:0", "Mock RTX 3090 #1", "ForgeCore");
+    public static readonly DeviceIdentity SecondGpuDevice =
+        new(Guid.Parse("ebd1b7f3-5a40-4375-83bb-6d86c8b2d7f1"), "mock:gpu:1", "Mock RTX 3090 #2", "ForgeCore");
 
     public static readonly IReadOnlyDictionary<string, MetricDescriptor> Descriptors =
         new Dictionary<string, MetricDescriptor>(StringComparer.Ordinal)
@@ -39,7 +41,8 @@ public sealed class MockTelemetryProvider : ITelemetryProvider, IHardwareInvento
         [
             new(CpuDevice, HardwareDeviceKind.Cpu),
             new(RamDevice, HardwareDeviceKind.Memory),
-            new(GpuDevice, HardwareDeviceKind.Gpu)
+            new(GpuDevice, HardwareDeviceKind.Gpu),
+            new(SecondGpuDevice, HardwareDeviceKind.Gpu)
         ];
         return Task.FromResult(devices);
     }
@@ -60,11 +63,13 @@ public sealed class MockTelemetryProvider : ITelemetryProvider, IHardwareInvento
             ? null
             : new HashSet<string>(request.MetricKeys, StringComparer.Ordinal);
 
-        var samples = new List<MetricSample>(4);
+        var samples = new List<MetricSample>(6);
         Add(CpuKey, CpuDevice.Id, 22, 78);
         Add(RamKey, RamDevice.Id, 38, 72);
         Add(GpuKey, GpuDevice.Id, 8, 96);
         Add(VramKey, GpuDevice.Id, 24, 88);
+        Add(GpuKey, SecondGpuDevice.Id, 6, 94);
+        Add(VramKey, SecondGpuDevice.Id, 20, 86);
         return Task.FromResult<IReadOnlyList<MetricSample>>(samples);
 
         void Add(string key, Guid deviceId, int minimum, int maximum)

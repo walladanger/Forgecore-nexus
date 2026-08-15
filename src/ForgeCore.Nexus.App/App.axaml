@@ -14,6 +14,27 @@
       <Setter Property="MinWidth" Value="180" />
       <Setter Property="MinHeight" Value="180" />
     </Style>
+    <Style Selector="Border.group-card">
+      <Setter Property="Background" Value="#141A22" />
+      <Setter Property="BorderBrush" Value="#2C3542" />
+      <Setter Property="BorderThickness" Value="1,1,1,3" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="18" />
+      <Setter Property="Margin" Value="6" />
+      <Setter Property="MinHeight" Value="190" />
+    </Style>
+    <Style Selector="Border.glass-detail">
+      <Setter Property="Background" Value="#D9111720" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="26" />
+    </Style>
+    <Style Selector="Border.details-open">
+      <Setter Property="Opacity" Value="0.58" />
+      <Setter Property="Effect">
+        <BlurEffect Radius="5" />
+      </Setter>
+    </Style>
     <Style Selector="Border.summary-card">
       <Setter Property="Background" Value="#121821" />
       <Setter Property="BorderBrush" Value="#25303D" />

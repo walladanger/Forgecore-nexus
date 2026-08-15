@@ -13,12 +13,18 @@ $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$artifactDir = Join-Path $projectRoot "artifacts\setup"
+$releaseName = "ForgeCore-Nexus-0.5.0"
+$debugRoot = if (Test-Path "D:\") {
+    Join-Path "D:\DEBUGGING LOGS" $releaseName
+} else {
+    Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)) "$releaseName\Debugging-Logs"
+}
+$artifactDir = Join-Path $debugRoot "Setup"
 New-Item -ItemType Directory -Force -Path $artifactDir | Out-Null
 
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
-$log = Join-Path $artifactDir "setup-$stamp.log"
-$report = Join-Path $artifactDir "setup-report-$stamp.txt"
+$log = Join-Path $artifactDir "$releaseName-Setup-$stamp.log"
+$report = Join-Path $artifactDir "$releaseName-Setup-Report-$stamp.txt"
 
 Start-Transcript -Path $log -Force | Out-Null
 
@@ -119,7 +125,7 @@ try {
     }
 
     @(
-        "ForgeCore Nexus development setup report"
+        "ForgeCore Nexus 0.5.0 development setup report"
         "Generated: $(Get-Date -Format o)"
         "Project folder: $projectRoot"
         ""
@@ -138,7 +144,7 @@ try {
     Write-Host "Report: $report"
     Write-Host "Log: $log"
     Write-Host ""
-    Write-Host "Next: run Verify-ForgeCore-Nexus-Development.ps1"
+    Write-Host "Next: run Verify-ForgeCore-Nexus-0.5.0-Development.ps1"
 }
 catch {
     Write-Host ""

@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="ForgeCore.Nexus.App.TelemetryWidgetWindow"
-        Title="ForgeCore Nexus Widget"
+        Title="ForgeCore Nexus 0.5.0 Widget"
         Width="360"
         Height="520"
         MinWidth="300"
@@ -10,7 +10,7 @@
         Background="#0C1016">
   <Grid RowDefinitions="Auto,*,Auto" Margin="14">
     <StackPanel>
-      <TextBlock Text="FORGECORE NEXUS" FontSize="11" FontWeight="SemiBold" Foreground="#62D6A5" />
+      <TextBlock Text="FORGECORE NEXUS 0.5.0" FontSize="11" FontWeight="SemiBold" Foreground="#62D6A5" />
       <TextBlock Text="Live telemetry" FontSize="20" FontWeight="Bold" Foreground="#F4F7FA" />
     </StackPanel>
     <ScrollViewer Grid.Row="1" Margin="0,10">

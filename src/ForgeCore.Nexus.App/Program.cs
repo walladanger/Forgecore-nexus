@@ -1,5 +1,6 @@
 using Avalonia;
 using ForgeCore.Nexus.Agent.Codex;
+using ForgeCore.Nexus.App.Diagnostics;
 using ForgeCore.Nexus.App.Logging;
 using ForgeCore.Nexus.Benchmarks;
 using ForgeCore.Nexus.Configuration;
@@ -17,11 +18,51 @@ namespace ForgeCore.Nexus.App;
 
 internal static class Program
 {
+    private static readonly Action<ILogger, string, string, string, Exception?> LogServicesConfigured =
+        LoggerMessage.Define<string, string, string>(
+            LogLevel.Information,
+            new EventId(10, nameof(LogServicesConfigured)),
+            "{Application} services configured. LogPath={LogPath}; DataPath={DataPath}.");
+
+    private static readonly Action<ILogger, Exception?> LogLifetimeReturned =
+        LoggerMessage.Define(
+            LogLevel.Information,
+            new EventId(11, nameof(LogLifetimeReturned)),
+            "Avalonia desktop lifetime returned normally.");
+
     [STAThread]
     public static void Main(string[] args)
     {
-        App.Services = ConfigureServices();
-        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        ServiceProvider? services = null;
+        var logPath = BootstrapLog.Initialize(args);
+        try
+        {
+            BootstrapLog.Write("STARTUP", "Configuring dependency injection and persistent application logging.");
+            services = ConfigureServices(logPath);
+            App.Services = services;
+
+            var startupLogger = services.GetRequiredService<ILoggerFactory>().CreateLogger("ForgeCore.Nexus.App.Startup");
+            LogServicesConfigured(
+                startupLogger,
+                AppPaths.VersionedName,
+                logPath,
+                AppPaths.DataRoot,
+                null);
+            BootstrapLog.Write("STARTUP", "Building Avalonia application and entering desktop lifetime.");
+
+            BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+            LogLifetimeReturned(startupLogger, null);
+        }
+        catch (Exception exception)
+        {
+            BootstrapLog.WriteException("FATAL", exception, "Application startup or desktop lifetime failed.");
+            throw;
+        }
+        finally
+        {
+            services?.Dispose();
+            BootstrapLog.Shutdown();
+        }
     }
 
     public static AppBuilder BuildAvaloniaApp() =>
@@ -30,14 +71,14 @@ internal static class Program
             .WithInterFont()
             .LogToTrace();
 
-    private static ServiceProvider ConfigureServices()
+    private static ServiceProvider ConfigureServices(string logPath)
     {
-        var dataDirectory = Path.Combine(AppContext.BaseDirectory, "data");
         var services = new ServiceCollection();
         services.AddLogging(builder =>
         {
+            builder.SetMinimumLevel(LogLevel.Trace);
             builder.AddConsole();
-            builder.AddProvider(new FileLoggerProvider(Path.Combine(dataDirectory, "logs", "forgecore-nexus.log")));
+            builder.AddProvider(new FileLoggerProvider(logPath));
         });
         services.AddSingleton(_ => CreateTelemetryProvider());
         services.AddSingleton<ITelemetryProvider>(provider => provider.GetRequiredService<ResilientTelemetryProvider>());
@@ -45,27 +86,32 @@ internal static class Program
         services.AddSingleton<ITelemetryCatalogProvider>(provider => provider.GetRequiredService<ResilientTelemetryProvider>());
         services.AddSingleton<TelemetrySamplingService>();
         services.AddSingleton(_ => new SqliteTelemetryRepository(
-            Path.Combine(dataDirectory, NexusConstants.DatabaseFileName)));
+            Path.Combine(AppPaths.DataRoot, NexusConstants.DatabaseFileName)));
         services.AddSingleton(_ => new SqliteConfigurationRepository(
-            Path.Combine(dataDirectory, NexusConstants.DatabaseFileName)));
+            Path.Combine(AppPaths.DataRoot, NexusConstants.DatabaseFileName)));
         services.AddSingleton<IConfigurationAuditStore>(
             provider => provider.GetRequiredService<SqliteConfigurationRepository>());
         services.AddSingleton<IConfigurationProfileStore>(
             provider => provider.GetRequiredService<SqliteConfigurationRepository>());
         services.AddSingleton<IConfigurationAdapter>(_ => new SandboxConfigurationAdapter(
-            Path.Combine(dataDirectory, "configuration-sandbox")));
+            Path.Combine(AppPaths.DataRoot, "configuration-sandbox")));
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IConfigurationTransactionHandler, SafeConfigurationTransactionHandler>();
         services.AddSingleton<BenchmarkRunner>();
         services.AddSingleton<ProcessBenchmarkExecutor>();
         services.AddSingleton<TelemetryCsvExporter>();
+        services.AddSingleton<DiagnosticBundleExporter>();
         services.AddSingleton<OllamaDiscoveryProvider>();
         services.AddSingleton<IRuntimeDiscoveryProvider>(provider => provider.GetRequiredService<OllamaDiscoveryProvider>());
         services.AddSingleton<CodexDiscoveryProvider>();
         services.AddSingleton<IAgentDiscoveryProvider>(provider => provider.GetRequiredService<CodexDiscoveryProvider>());
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();
-        return services.BuildServiceProvider();
+        return services.BuildServiceProvider(new ServiceProviderOptions
+        {
+            ValidateOnBuild = true,
+            ValidateScopes = true
+        });
     }
 
     private static ResilientTelemetryProvider CreateTelemetryProvider()

@@ -65,10 +65,10 @@ $checks | Format-Table -AutoSize
 $failed = @($checks | Where-Object { $_.Status -eq "FAIL" })
 if ($failed.Count -gt 0) {
     Write-Host ""
-    Write-Host "$($failed.Count) prerequisite check(s) failed. Run Setup-ForgeCore-Nexus-Development.ps1 again." -ForegroundColor Red
+    Write-Host "$($failed.Count) prerequisite check(s) failed. Run Setup-ForgeCore-Nexus-0.5.0-Development.ps1 again." -ForegroundColor Red
     exit 1
 }
 
 Write-Host ""
 Write-Host "All ForgeCore Nexus development prerequisites passed." -ForegroundColor Green
-Write-Host "You are ready to run Build-Test-ForgeCore-Nexus.ps1. Visual Studio is optional."
+Write-Host "You are ready to run Build-Package-ForgeCore-Nexus-0.5.0.ps1. Visual Studio is optional."

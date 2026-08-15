@@ -7,7 +7,7 @@ namespace ForgeCore.Nexus.Telemetry.Tests;
 public sealed class MockTelemetryProviderTests
 {
     [Fact]
-    public async Task Provider_returns_four_percent_metrics_with_timestamps()
+    public async Task Provider_returns_six_percent_metrics_for_dual_gpu_with_timestamps()
     {
         var provider = new MockTelemetryProvider(seed: 42);
         var before = DateTimeOffset.UtcNow;
@@ -17,7 +17,9 @@ public sealed class MockTelemetryProviderTests
             CancellationToken.None);
 
         var after = DateTimeOffset.UtcNow;
-        Assert.Equal(4, samples.Count);
+        Assert.Equal(6, samples.Count);
+        Assert.Equal(2, samples.Count(sample => sample.DescriptorId == MockTelemetryProvider.Descriptors[MockTelemetryProvider.GpuKey].Id));
+        Assert.Equal(2, samples.Count(sample => sample.DescriptorId == MockTelemetryProvider.Descriptors[MockTelemetryProvider.VramKey].Id));
         Assert.All(MockTelemetryProvider.Descriptors.Values, descriptor => Assert.Equal("%", descriptor.Unit));
         Assert.All(samples, sample =>
         {

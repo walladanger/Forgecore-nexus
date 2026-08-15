@@ -36,6 +36,25 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private async void OnExportDiagnosticsClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (_viewModel is not null)
+        {
+            await _viewModel.ExportDiagnosticBundleAsync();
+        }
+    }
+
+    private void OnMetricCardClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (_viewModel is not null && sender is Button { DataContext: MetricCardViewModel card })
+        {
+            _viewModel.SelectCard(card);
+        }
+    }
+
+    private void OnCloseDetailsClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
+        _viewModel?.CloseCardDetails();
+
     private void OnWidgetClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (_viewModel is null)
