@@ -56,12 +56,12 @@ internal static class BootstrapLog
         {
             var path = Path.Combine(AppPaths.CrashRoot, $"{AppPaths.VersionedName}_{AppPaths.SessionId}.crash.txt");
             var report = new StringBuilder()
-                .AppendLine($"Application: {AppPaths.VersionedName}")
-                .AppendLine($"Session: {AppPaths.SessionId}")
-                .AppendLine($"TimeUtc: {DateTimeOffset.UtcNow:O}")
-                .AppendLine($"IsTerminating: {isTerminating}")
-                .AppendLine($"OS: {RuntimeInformation.OSDescription}")
-                .AppendLine($"Framework: {RuntimeInformation.FrameworkDescription}")
+                .Append("Application: ").AppendLine(AppPaths.VersionedName)
+                .Append("Session: ").AppendLine(AppPaths.SessionId)
+                .Append("TimeUtc: ").AppendLine(DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture))
+                .Append("IsTerminating: ").AppendLine(isTerminating.ToString(CultureInfo.InvariantCulture))
+                .Append("OS: ").AppendLine(RuntimeInformation.OSDescription)
+                .Append("Framework: ").AppendLine(RuntimeInformation.FrameworkDescription)
                 .AppendLine()
                 .Append(exception)
                 .ToString();

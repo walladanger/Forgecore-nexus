@@ -61,6 +61,9 @@ public sealed class MainViewModel(
     private readonly CancellationTokenSource _stopping = new();
     private readonly Dictionary<Guid, HardwareDevice> _devices = [];
     private readonly Dictionary<Guid, MetricDescriptor> _descriptors = [];
+    private readonly string _versionedApplicationName = AppPaths.VersionedName;
+    private readonly string _logDirectory = AppPaths.DebugRoot;
+    private readonly string _dataDirectory = AppPaths.DataRoot;
     private bool _started;
     private string _status = "Preparing read-only discovery…";
     private string _hardwareSummary = "Discovering hardware…";
@@ -73,9 +76,9 @@ public sealed class MainViewModel(
     public ObservableCollection<MetricGroupViewModel> Groups { get; } = [];
     public IReadOnlyList<BenchmarkFamilyViewModel> BenchmarkFamilies { get; } =
         ForgeCoreBenchmarkPack.Families.Select(BenchmarkFamilyViewModel.FromFamily).ToList();
-    public string VersionedApplicationName => AppPaths.VersionedName;
-    public string LogDirectory => AppPaths.DebugRoot;
-    public string DataDirectory => AppPaths.DataRoot;
+    public string VersionedApplicationName => _versionedApplicationName;
+    public string LogDirectory => _logDirectory;
+    public string DataDirectory => _dataDirectory;
 
     public string Status
     {

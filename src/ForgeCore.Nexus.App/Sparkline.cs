@@ -164,7 +164,7 @@ public sealed class Sparkline : Control
         {
             return TimeAxisMode switch
             {
-                SparklineTimeAxisMode.ActualClock => timestamps[position].ToLocalTime().ToString("h:mm.ss"),
+                SparklineTimeAxisMode.ActualClock => timestamps[position].ToLocalTime().ToString("h:mm.ss", System.Globalization.CultureInfo.CurrentCulture),
                 SparklineTimeAxisMode.Elapsed => $"+{Math.Round((timestamps[position] - timestamps[0]).TotalSeconds):0}s",
                 SparklineTimeAxisMode.RelativeSeconds => $"{Math.Round((timestamps[position] - timestamps[^1]).TotalSeconds):0}s",
                 _ => string.Empty
@@ -174,7 +174,7 @@ public sealed class Sparkline : Control
         var relativeSeconds = pointCount - position - 1;
         return TimeAxisMode switch
         {
-            SparklineTimeAxisMode.ActualClock => DateTimeOffset.Now.AddSeconds(-relativeSeconds).ToString("h:mm.ss"),
+            SparklineTimeAxisMode.ActualClock => DateTimeOffset.Now.AddSeconds(-relativeSeconds).ToString("h:mm.ss", System.Globalization.CultureInfo.CurrentCulture),
             SparklineTimeAxisMode.Elapsed => $"+{position:0}s",
             SparklineTimeAxisMode.RelativeSeconds => position == pointCount - 1 ? "now" : $"-{relativeSeconds:0}s",
             _ => string.Empty
