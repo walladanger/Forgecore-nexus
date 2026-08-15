@@ -1,4 +1,7 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
 using Avalonia.Threading;
 using ForgeCore.Nexus.App.Diagnostics;
 using ForgeCore.Nexus.Benchmarks;
@@ -20,8 +23,11 @@ public sealed class MainViewModel(
     SqliteConfigurationRepository configurationRepository,
     TelemetryCsvExporter csvExporter,
     DiagnosticBundleExporter diagnosticBundleExporter,
+    BenchmarkRunner benchmarkRunner,
+    ProcessBenchmarkExecutor processBenchmarkExecutor,
     ILogger<MainViewModel> logger) : ObservableObject, IDisposable
 {
+    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private static readonly Action<ILogger, Exception?> LogCsvExportFailed =
         LoggerMessage.Define(
             LogLevel.Error,
@@ -64,6 +70,7 @@ public sealed class MainViewModel(
     private readonly string _versionedApplicationName = AppPaths.VersionedName;
     private readonly string _logDirectory = AppPaths.DebugRoot;
     private readonly string _dataDirectory = AppPaths.DataRoot;
+    private readonly DashboardLayoutSettings _dashboardLayout = DashboardLayoutSettings.Load();
     private bool _started;
     private string _status = "Preparing read-only discovery…";
     private string _hardwareSummary = "Discovering hardware…";
@@ -74,11 +81,21 @@ public sealed class MainViewModel(
 
     public ObservableCollection<MetricCardViewModel> Cards { get; } = [];
     public ObservableCollection<MetricGroupViewModel> Groups { get; } = [];
-    public IReadOnlyList<BenchmarkFamilyViewModel> BenchmarkFamilies { get; } =
-        ForgeCoreBenchmarkPack.Families.Select(BenchmarkFamilyViewModel.FromFamily).ToList();
+    public ObservableCollection<MetricGroupViewModel> VisibleGroups { get; } = [];
+    public ObservableCollection<HardwareDeviceViewModel> HardwareDevices { get; } = [];
+    public BenchmarkLabViewModel BenchmarkLab { get; } = new(benchmarkRunner, processBenchmarkExecutor);
+    public RuntimeControlViewModel RuntimeControl { get; } = new(runtimeDiscoveryProvider);
     public string VersionedApplicationName => _versionedApplicationName;
     public string LogDirectory => _logDirectory;
     public string DataDirectory => _dataDirectory;
+    public int DashboardColumns => _dashboardLayout.Columns;
+    public string DashboardDensity => _dashboardLayout.Density;
+    public double DashboardGraphHeight => _dashboardLayout.Density switch
+    {
+        "Compact" => 90,
+        "Expanded" => 230,
+        _ => 145
+    };
 
     public string Status
     {
@@ -172,6 +189,87 @@ public sealed class MainViewModel(
         }
     }
 
+    public async Task ExportMetricAsync(MetricCardViewModel card, string format)
+    {
+        ArgumentNullException.ThrowIfNull(card);
+        var directory = Directory.CreateDirectory(Path.Combine(AppPaths.ExportRoot, "Metrics")).FullName;
+        var safeKey = string.Concat(card.Key.Select(character => char.IsLetterOrDigit(character) ? character : '-'));
+        var stem = $"{AppPaths.VersionedName}-{safeKey}-{DateTimeOffset.Now:yyyyMMdd-HHmmss}";
+        string path;
+        if (string.Equals(format, "json", StringComparison.OrdinalIgnoreCase))
+        {
+            path = Path.Combine(directory, stem + ".json");
+            var payload = card.Timestamps.Zip(card.History, (timestamp, value) => new { timestamp, value, card.Unit, card.Source });
+            await File.WriteAllTextAsync(path, JsonSerializer.Serialize(payload, JsonOptions), _stopping.Token);
+        }
+        else
+        {
+            path = Path.Combine(directory, stem + ".csv");
+            var csv = new StringBuilder("timestamp,value,unit,source\n");
+            foreach (var point in card.Timestamps.Zip(card.History))
+            {
+                csv.Append(point.First.ToString("O", CultureInfo.InvariantCulture)).Append(',')
+                    .Append(point.Second.ToString("0.######", CultureInfo.InvariantCulture)).Append(',')
+                    .Append('"').Append(card.Unit.Replace("\"", "\"\"")).Append("\",\"")
+                    .Append(card.Source.Replace("\"", "\"\"")).AppendLine("\"");
+            }
+            await File.WriteAllTextAsync(path, csv.ToString(), _stopping.Token);
+        }
+        Status = $"Metric {format.ToUpperInvariant()} exported: {path}";
+    }
+
+    public async Task ExportBenchmarkAsync(string format)
+    {
+        try
+        {
+            var path = await BenchmarkLab.ExportAsync(format, _stopping.Token);
+            Status = $"Benchmark {format.ToUpperInvariant()} exported: {path}";
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            Status = $"Benchmark export failed: {exception.Message}";
+        }
+    }
+
+    public void MoveGroup(MetricGroupViewModel group, int offset)
+    {
+        var current = Groups.IndexOf(group);
+        var target = Math.Clamp(current + offset, 0, Groups.Count - 1);
+        if (current < 0 || current == target) return;
+        Groups.Move(current, target);
+        SaveDashboardOrder();
+        RefreshVisibleGroups();
+    }
+
+    public void HideGroup(MetricGroupViewModel group)
+    {
+        _dashboardLayout.Hidden.Add(group.Key);
+        _dashboardLayout.Save();
+        RefreshVisibleGroups();
+    }
+
+    public void RestoreDashboard()
+    {
+        _dashboardLayout.Hidden.Clear();
+        _dashboardLayout.Save();
+        RefreshVisibleGroups();
+    }
+
+    public void SetDashboardColumns(int columns)
+    {
+        _dashboardLayout.Columns = Math.Clamp(columns, 1, 3);
+        _dashboardLayout.Save();
+        OnPropertyChanged(nameof(DashboardColumns));
+    }
+
+    public void SetDashboardDensity(string density)
+    {
+        _dashboardLayout.Density = density is "Compact" or "Expanded" ? density : "Comfortable";
+        _dashboardLayout.Save();
+        OnPropertyChanged(nameof(DashboardDensity));
+        OnPropertyChanged(nameof(DashboardGraphHeight));
+    }
+
     public void SelectCard(MetricCardViewModel card) => SelectedCard = card;
 
     public void CloseCardDetails() => SelectedCard = null;
@@ -218,6 +316,11 @@ public sealed class MainViewModel(
 
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
+                HardwareDevices.Clear();
+                foreach (var device in hardware.OrderBy(device => device.Kind).ThenBy(device => device.Identity.DisplayName))
+                {
+                    HardwareDevices.Add(HardwareDeviceViewModel.FromDevice(device));
+                }
                 var cpuCount = hardware.Count(device => device.Kind == HardwareDeviceKind.Cpu);
                 var storageCount = hardware.Count(device => device.Kind == HardwareDeviceKind.Storage);
                 var gpuCount = hardware.Count(device => device.Kind == HardwareDeviceKind.Gpu);
@@ -228,6 +331,8 @@ public sealed class MainViewModel(
                 Status = "Read-only telemetry active · samples saved to SQLite";
                 UpdateProviderStatus();
             });
+
+            await RuntimeControl.RefreshAsync(cancellationToken).ConfigureAwait(false);
 
             var request = TelemetryRequest.Every(TimeSpan.FromSeconds(1));
             await foreach (var samples in samplingService.StreamAsync(request, cancellationToken).ConfigureAwait(false))
@@ -280,7 +385,8 @@ public sealed class MainViewModel(
                     CategoryFor(descriptor.Key),
                     AccentFor(descriptor.Key),
                     PlainEnglishFor(descriptor.Key),
-                    WhyItMattersFor(descriptor.Key));
+                    WhyItMattersFor(descriptor.Key),
+                    HardwareDevices.FirstOrDefault(item => item.Id == sample.DeviceId)?.Properties ?? []);
                 Cards.Add(card);
             }
 
@@ -320,6 +426,39 @@ public sealed class MainViewModel(
 
             group.Refresh(cards);
         }
+
+        ApplyDashboardOrder();
+        RefreshVisibleGroups();
+    }
+
+    private void ApplyDashboardOrder()
+    {
+        if (_dashboardLayout.Order.Count == 0) return;
+        var ordered = Groups.OrderBy(group =>
+        {
+            var index = _dashboardLayout.Order.IndexOf(group.Key);
+            return index < 0 ? int.MaxValue : index;
+        }).ThenBy(group => group.Label, StringComparer.OrdinalIgnoreCase).ToList();
+        for (var index = 0; index < ordered.Count; index++)
+        {
+            var current = Groups.IndexOf(ordered[index]);
+            if (current != index) Groups.Move(current, index);
+        }
+    }
+
+    private void RefreshVisibleGroups()
+    {
+        VisibleGroups.Clear();
+        foreach (var group in Groups.Where(group => !_dashboardLayout.Hidden.Contains(group.Key)))
+        {
+            VisibleGroups.Add(group);
+        }
+    }
+
+    private void SaveDashboardOrder()
+    {
+        _dashboardLayout.Order = Groups.Select(group => group.Key).ToList();
+        _dashboardLayout.Save();
     }
 
     private void UpdateProviderStatus()
@@ -334,6 +473,8 @@ public sealed class MainViewModel(
     public void Dispose()
     {
         _stopping.Cancel();
+        BenchmarkLab.Dispose();
+        RuntimeControl.Dispose();
         _stopping.Dispose();
     }
 

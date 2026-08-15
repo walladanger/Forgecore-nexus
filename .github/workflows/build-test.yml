@@ -41,30 +41,39 @@ jobs:
       - name: Run tests
         run: dotnet test ForgeCore.Nexus.sln --configuration Release --no-build --logger "trx" --results-directory TestResults --collect "XPlat Code Coverage"
 
-      - name: Publish ForgeCore Nexus 0.5.0 Windows x64
-        run: dotnet publish src/ForgeCore.Nexus.App/ForgeCore.Nexus.App.csproj --configuration Release --runtime win-x64 --self-contained true --output Artifacts/ForgeCore-Nexus-0.5.0-Windows-x64 -p:PublishSingleFile=false
+      - name: Publish ForgeCore Nexus 0.5.1 Windows x64
+        run: dotnet publish src/ForgeCore.Nexus.App/ForgeCore.Nexus.App.csproj --configuration Release --runtime win-x64 --self-contained true --output Artifacts/ForgeCore-Nexus-0.5.1-Windows-x64 -p:PublishSingleFile=false
 
       - name: Add release documentation
         shell: pwsh
         run: |
-          Copy-Item README.md Artifacts/ForgeCore-Nexus-0.5.0-Windows-x64/README.md
-          Copy-Item VERSION Artifacts/ForgeCore-Nexus-0.5.0-Windows-x64/VERSION
-          Copy-Item docs Artifacts/ForgeCore-Nexus-0.5.0-Windows-x64/docs -Recurse
+          Copy-Item README.md Artifacts/ForgeCore-Nexus-0.5.1-Windows-x64/README.md
+          Copy-Item VERSION Artifacts/ForgeCore-Nexus-0.5.1-Windows-x64/VERSION
+          Copy-Item docs Artifacts/ForgeCore-Nexus-0.5.1-Windows-x64/docs -Recurse
 
-      - name: Create ForgeCore Nexus 0.5.0 release ZIP
+      - name: Create ForgeCore Nexus 0.5.1 release ZIP
         shell: pwsh
-        run: Compress-Archive -Path Artifacts/ForgeCore-Nexus-0.5.0-Windows-x64/* -DestinationPath Artifacts/ForgeCore-Nexus-0.5.0-Windows-x64.zip -CompressionLevel Optimal
+        run: Compress-Archive -Path Artifacts/ForgeCore-Nexus-0.5.1-Windows-x64/* -DestinationPath Artifacts/ForgeCore-Nexus-0.5.1-Windows-x64.zip -CompressionLevel Optimal
 
-      - name: Publish ForgeCore Nexus 0.5.0 prerelease
+      - name: Preserve Windows x64 package
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: ForgeCore-Nexus-0.5.1-Windows-x64
+          path: Artifacts/ForgeCore-Nexus-0.5.1-Windows-x64.zip
+          if-no-files-found: error
+
+      - name: Publish ForgeCore Nexus 0.5.1 prerelease
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $asset = 'Artifacts/ForgeCore-Nexus-0.5.0-Windows-x64.zip'
-          if (gh release view v0.5.0 --repo $env:GITHUB_REPOSITORY 2>$null) {
-            gh release upload v0.5.0 $asset --clobber --repo $env:GITHUB_REPOSITORY
+          $asset = 'Artifacts/ForgeCore-Nexus-0.5.1-Windows-x64.zip'
+          if (gh release view v0.5.1 --repo $env:GITHUB_REPOSITORY 2>$null) {
+            gh release upload v0.5.1 $asset --clobber --repo $env:GITHUB_REPOSITORY
           } else {
-            gh release create v0.5.0 $asset --target $env:GITHUB_SHA --title 'ForgeCore Nexus 0.5.0' --notes-file docs/RELEASE_0.5.0.md --prerelease --repo $env:GITHUB_REPOSITORY
+            gh release create v0.5.1 $asset --target $env:GITHUB_SHA --title 'ForgeCore Nexus 0.5.1' --notes-file docs/RELEASE_0.5.1.md --prerelease --repo $env:GITHUB_REPOSITORY
           }
 
       - name: Preserve test results
@@ -72,7 +81,8 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: ForgeCore-Nexus-0.5.0-TestResults
+          name: ForgeCore-Nexus-0.5.1-TestResults
           path: TestResults
           if-no-files-found: warn
           retention-days: 14
+

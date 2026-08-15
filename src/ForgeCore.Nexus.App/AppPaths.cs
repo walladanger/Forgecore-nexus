@@ -5,8 +5,8 @@ namespace ForgeCore.Nexus.App;
 internal static class AppPaths
 {
     public const string ApplicationName = "ForgeCore Nexus";
-    public const string Version = "0.5.0";
-    public const string VersionedName = "ForgeCore-Nexus-0.5.0";
+    public const string Version = "0.5.1";
+    public const string VersionedName = "ForgeCore-Nexus-0.5.1";
 
     private static readonly Lazy<string> DebugRootValue = new(ResolveDebugRoot);
     private static readonly Lazy<string> DataRootValue = new(ResolveDataRoot);

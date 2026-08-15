@@ -8,7 +8,8 @@ public sealed record BenchmarkFamilyViewModel(
     string Category,
     string ReferenceProfile,
     string ScenarioSummary,
-    string SetupSummary)
+    string SetupSummary,
+    IReadOnlyList<string> Scenarios)
 {
     public static BenchmarkFamilyViewModel FromFamily(BenchmarkFamily family) => new(
         family.Id,
@@ -16,7 +17,8 @@ public sealed record BenchmarkFamilyViewModel(
         family.Category,
         family.ReferenceProfile,
         string.Join(" · ", family.Scenarios),
-        SetupFor(family.Id));
+        SetupFor(family.Id),
+        family.Scenarios);
 
     private static string SetupFor(string id) => id switch
     {

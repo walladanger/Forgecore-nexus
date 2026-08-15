@@ -2,9 +2,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="using:ForgeCore.Nexus.App"
         x:Class="ForgeCore.Nexus.App.MainWindow"
-        Title="ForgeCore Nexus 0.5.0"
-        Width="1360"
+        Title="ForgeCore Nexus 0.5.1"
+        Width="1280"
         Height="860"
+        WindowStartupLocation="CenterScreen"
         MinWidth="980"
         MinHeight="680"
         Background="#0C1016">
@@ -12,7 +13,7 @@
     <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="6,0,6,18">
       <StackPanel Spacing="4">
         <TextBlock Text="FORGECORE FOUNDRY" FontSize="12" FontWeight="SemiBold" Foreground="#62D6A5" />
-        <TextBlock Text="ForgeCore Nexus 0.5.0" FontSize="30" FontWeight="Bold" Foreground="#F4F7FA" />
+        <TextBlock Text="ForgeCore Nexus 0.5.1" FontSize="30" FontWeight="Bold" Foreground="#F4F7FA" />
         <TextBlock Text="Monitor hardware, verify local-AI services, and prepare repeatable benchmarks." FontSize="14" Foreground="#9BA7B6" />
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
@@ -24,7 +25,7 @@
 
     <TabControl Grid.Row="1">
       <TabItem Header="Live monitor">
-        <Grid RowDefinitions="Auto,*" Margin="0,16,0,0">
+        <Grid RowDefinitions="Auto,Auto,*" Margin="0,16,0,0">
           <Grid Grid.Row="0" ColumnDefinitions="*,*,*" Margin="6,0,6,14">
             <Border Classes="summary-card" Margin="0,0,5,0">
               <StackPanel>
@@ -46,29 +47,48 @@
             </Border>
           </Grid>
 
-          <ScrollViewer Grid.Row="1">
-            <ItemsControl ItemsSource="{Binding Groups}">
+          <Border Grid.Row="1" Classes="summary-card" Margin="6,0,6,8" Padding="10">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="LAYOUT" Classes="summary-label" VerticalAlignment="Center" Margin="0,0,8,0" />
+              <Button Content="1 column" Click="OnOneColumnClicked" />
+              <Button Content="2 columns" Click="OnTwoColumnsClicked" />
+              <Button Content="3 columns" Click="OnThreeColumnsClicked" />
+              <Button Content="Compact" Click="OnCompactDensityClicked" />
+              <Button Content="Comfortable" Click="OnComfortableDensityClicked" />
+              <Button Content="Expanded" Click="OnExpandedDensityClicked" />
+              <Button Content="Restore hidden panels" Click="OnRestoreDashboardClicked" />
+              <TextBlock Text="{Binding DashboardDensity}" Foreground="#657181" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+
+          <ScrollViewer Grid.Row="2">
+            <ItemsControl ItemsSource="{Binding VisibleGroups}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                  <UniformGrid Columns="2" />
+                  <UniformGrid Columns="{Binding DashboardColumns}" />
                 </ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <Border Classes="group-card">
                     <Grid RowDefinitions="Auto,Auto,*,Auto">
-                      <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                      <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto">
                         <StackPanel>
                           <TextBlock Text="{Binding Label}" FontSize="17" FontWeight="SemiBold" Foreground="#F4F7FA" />
                           <TextBlock Text="{Binding PlainEnglish}" FontSize="11" Foreground="#9BA7B6" TextWrapping="Wrap" />
                         </StackPanel>
-                        <Border Grid.Column="1" Background="#1D2733" CornerRadius="12" Padding="10,4" VerticalAlignment="Top">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+                          <Button Content="←" Padding="8,3" Click="OnMoveGroupEarlierClicked" />
+                          <Button Content="→" Padding="8,3" Click="OnMoveGroupLaterClicked" />
+                          <Button Content="Hide" Padding="8,3" Click="OnHideGroupClicked" />
+                        </StackPanel>
+                        <Border Grid.Column="2" Background="#1D2733" CornerRadius="12" Padding="10,4" VerticalAlignment="Top" Margin="8,0,0,0">
                           <TextBlock Text="{Binding Category}" FontSize="10" Foreground="#BFD7FF" />
                         </Border>
                       </Grid>
                       <TextBlock Grid.Row="1" Text="{Binding CurrentValues}" Margin="0,10,0,4" FontSize="13" Foreground="{Binding AccentBrush}" TextWrapping="Wrap" />
                       <local:Sparkline Grid.Row="2"
-                                       Height="145"
+                                       Height="{Binding $parent[Window].DataContext.DashboardGraphHeight}"
                                        Margin="0,8,0,8"
                                        Series="{Binding Series}"
                                        Timestamps="{Binding Timestamps}"
@@ -82,12 +102,15 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                           <DataTemplate>
-                            <Button Margin="0,3,7,0" Padding="10,5" Click="OnMetricCardClicked">
-                              <StackPanel Orientation="Horizontal" Spacing="7">
-                                <TextBlock Text="{Binding DeviceName}" FontSize="10" Foreground="#A8B4C2" MaxWidth="190" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding DisplayValue}" FontSize="10" FontWeight="SemiBold" Foreground="{Binding AccentBrush}" />
-                              </StackPanel>
-                            </Button>
+                            <StackPanel Orientation="Horizontal" Spacing="3" Margin="0,3,7,0">
+                              <Button Padding="10,5" Click="OnMetricCardClicked">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                  <TextBlock Text="{Binding DeviceName}" FontSize="10" Foreground="#A8B4C2" MaxWidth="190" TextTrimming="CharacterEllipsis" />
+                                  <TextBlock Text="{Binding DisplayValue}" FontSize="10" FontWeight="SemiBold" Foreground="{Binding AccentBrush}" />
+                                </StackPanel>
+                              </Button>
+                              <Button Content="↗" ToolTip.Tip="Open independent metric window" Padding="8,5" Click="OnPopoutMetricClicked" />
+                            </StackPanel>
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>
@@ -102,36 +125,111 @@
 
       <TabItem Header="Benchmark lab">
         <ScrollViewer Margin="6,16,6,0">
-          <StackPanel Spacing="14">
+          <StackPanel Spacing="14" DataContext="{Binding BenchmarkLab}">
             <Border Classes="summary-card">
               <StackPanel Spacing="7">
-                <TextBlock Text="SEVEN BENCHMARK FAMILIES ARE INTEGRATED" Classes="summary-label" />
-                <TextBlock Text="ForgeCore validates each external tool before a run, performs warm-up trials, repeats measured trials when variance is too high, and reports confidence statistics. A benchmark only runs after its required executable, model, and profile settings are supplied." FontSize="14" Foreground="#DCE3EA" TextWrapping="Wrap" />
-                <TextBlock Text="Storage and network benchmarks remain intentionally outside this pack. The live monitor continues recording system and GPU telemetry while supported workloads execute." FontSize="12" Foreground="#9BA7B6" TextWrapping="Wrap" />
+                <TextBlock Text="FUNCTIONAL BENCHMARK LAB" Classes="summary-label" />
+                <TextBlock Text="Configure a real tool and workload, run warm-up and measured trials, stop safely, review repeatability statistics, and export the result. Live telemetry continues in the background." FontSize="14" Foreground="#DCE3EA" TextWrapping="Wrap" />
               </StackPanel>
             </Border>
-            <ItemsControl ItemsSource="{Binding BenchmarkFamilies}">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <UniformGrid Columns="2" />
-                </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <Border Classes="group-card">
-                    <StackPanel Spacing="8">
-                      <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="{Binding DisplayName}" FontSize="17" FontWeight="SemiBold" Foreground="#F4F7FA" />
-                        <TextBlock Grid.Column="1" Text="{Binding Category}" FontSize="10" Foreground="#62D6A5" />
-                      </Grid>
-                      <TextBlock Text="{Binding ScenarioSummary}" FontSize="12" Foreground="#BFD7FF" TextWrapping="Wrap" />
-                      <TextBlock Text="{Binding SetupSummary}" FontSize="12" Foreground="#9BA7B6" TextWrapping="Wrap" />
-                      <TextBlock Text="{Binding ReferenceProfile}" FontSize="10" Foreground="#657181" />
+            <Grid ColumnDefinitions="420,*">
+              <Border Classes="group-card">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="CONFIGURATION" Classes="summary-label" />
+                  <TextBlock Text="Benchmark family" Foreground="#9BA7B6" />
+                  <ComboBox ItemsSource="{Binding Families}" SelectedItem="{Binding SelectedFamily}" DisplayMemberBinding="{Binding DisplayName}" />
+                  <TextBlock Text="{Binding SelectedFamily.SetupSummary}" Foreground="#9BA7B6" TextWrapping="Wrap" />
+                  <TextBlock Text="Scenario" Foreground="#9BA7B6" />
+                  <ComboBox ItemsSource="{Binding Scenarios}" SelectedItem="{Binding SelectedScenario}" />
+                  <TextBlock Text="Executable / command path" Foreground="#9BA7B6" />
+                  <TextBox Text="{Binding ToolPath}" Watermark="C:\path\to\benchmark.exe" />
+                  <StackPanel IsVisible="{Binding NeedsModel}" Spacing="5">
+                    <TextBlock Text="Model name or local model path" Foreground="#9BA7B6" />
+                    <TextBox Text="{Binding ModelPath}" Watermark="Model ID or .gguf path" />
+                  </StackPanel>
+                  <StackPanel IsVisible="{Binding NeedsScript}" Spacing="5">
+                    <TextBlock Text="Benchmark script path" Foreground="#9BA7B6" />
+                    <TextBox Text="{Binding ScriptPath}" />
+                  </StackPanel>
+                  <Grid ColumnDefinitions="*,*,*">
+                    <StackPanel><TextBlock Text="Measured runs" Foreground="#9BA7B6" /><NumericUpDown Value="{Binding Repetitions}" Minimum="1" Maximum="20" /></StackPanel>
+                    <StackPanel Grid.Column="1"><TextBlock Text="CPU threads" Foreground="#9BA7B6" /><NumericUpDown Value="{Binding Threads}" Minimum="1" Maximum="512" /></StackPanel>
+                    <StackPanel Grid.Column="2"><TextBlock Text="Tensor parallel" Foreground="#9BA7B6" /><NumericUpDown Value="{Binding TensorParallelSize}" Minimum="1" Maximum="16" /></StackPanel>
+                  </Grid>
+                  <TextBlock Text="Additional arguments" Foreground="#9BA7B6" />
+                  <TextBox Text="{Binding AdditionalArguments}" Watermark="Optional command arguments" />
+                  <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,5,0,0">
+                    <Button Content="Run benchmark" IsEnabled="{Binding IsNotRunning}" Click="OnRunBenchmarkClicked" />
+                    <Button Content="Stop" IsEnabled="{Binding IsRunning}" Click="OnStopBenchmarkClicked" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="14">
+                <Border Classes="group-card">
+                  <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+                    <Border Background="#243244" CornerRadius="16" Padding="14,6"><TextBlock Text="{Binding State}" Foreground="#62D6A5" FontWeight="Bold" /></Border>
+                    <TextBlock Grid.Column="1" Text="{Binding Progress}" Foreground="#DCE3EA" TextWrapping="Wrap" Margin="14,4,0,0" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding ResultSummary}" FontSize="18" FontWeight="SemiBold" Foreground="#F4F7FA" Margin="0,14,0,0" />
+                  </Grid>
+                </Border>
+                <Border Classes="group-card">
+                  <StackPanel Spacing="9">
+                    <Grid ColumnDefinitions="2*,*,*,*,*">
+                      <TextBlock Text="METRIC" Classes="summary-label" /><TextBlock Grid.Column="1" Text="MEAN" Classes="summary-label" />
+                      <TextBlock Grid.Column="2" Text="RANGE" Classes="summary-label" /><TextBlock Grid.Column="3" Text="VARIANCE" Classes="summary-label" />
+                      <TextBlock Grid.Column="4" Text="CONFIDENCE" Classes="summary-label" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Results}">
+                      <ItemsControl.ItemTemplate><DataTemplate>
+                        <Grid ColumnDefinitions="2*,*,*,*,*" Margin="0,4">
+                          <TextBlock Text="{Binding Metric}" Foreground="#DCE3EA" /><TextBlock Grid.Column="1" Text="{Binding MeanDisplay}" Foreground="#62D6A5" />
+                          <TextBlock Grid.Column="2" Text="{Binding RangeDisplay}" Foreground="#BFD7FF" /><TextBlock Grid.Column="3" Text="{Binding VarianceDisplay}" Foreground="#DCE3EA" />
+                          <TextBlock Grid.Column="4" Text="{Binding Confidence}" Foreground="#DCE3EA" />
+                        </Grid>
+                      </DataTemplate></ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,9,0,0">
+                      <Button Content="Export result CSV" Click="OnExportBenchmarkCsvClicked" />
+                      <Button Content="Export result JSON" Click="OnExportBenchmarkJsonClicked" />
                     </StackPanel>
-                  </Border>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Hardware details">
+        <ScrollViewer Margin="6,16,6,0">
+          <ItemsControl ItemsSource="{Binding HardwareDevices}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate><DataTemplate>
+              <Border Classes="group-card">
+                <StackPanel Spacing="7">
+                  <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{Binding Name}" FontSize="18" FontWeight="SemiBold" Foreground="#F4F7FA" /><TextBlock Grid.Column="1" Text="{Binding Kind}" Foreground="#62D6A5" /></Grid>
+                  <TextBlock Text="{Binding Vendor}" Foreground="#BFD7FF" /><TextBlock Text="{Binding StableId}" FontSize="10" Foreground="#657181" TextWrapping="Wrap" />
+                  <ItemsControl ItemsSource="{Binding Properties}"><ItemsControl.ItemTemplate><DataTemplate>
+                    <Grid ColumnDefinitions="180,*" Margin="0,2"><TextBlock Text="{Binding Name}" Foreground="#9BA7B6" /><TextBlock Grid.Column="1" Text="{Binding Value}" Foreground="#DCE3EA" TextWrapping="Wrap" /></Grid>
+                  </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+                </StackPanel>
+              </Border>
+            </DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Runtime control">
+        <ScrollViewer Margin="6,16,6,0">
+          <StackPanel Spacing="12" DataContext="{Binding RuntimeControl}">
+            <Border Classes="summary-card"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="SAFE RUNTIME CONTROL" Classes="summary-label" /><TextBlock Text="ForgeCore discovers common local runtimes. It only stops processes that ForgeCore itself started during this session." Foreground="#DCE3EA" TextWrapping="Wrap" Margin="0,6,0,0" /></StackPanel><Button Grid.Column="1" Content="Refresh" Click="OnRefreshRuntimesClicked" /></Grid></Border>
+            <TextBlock Text="{Binding Status}" Foreground="#9BA7B6" />
+            <ItemsControl ItemsSource="{Binding Runtimes}"><ItemsControl.ItemTemplate><DataTemplate>
+              <Border Classes="group-card"><Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="5"><Grid ColumnDefinitions="Auto,Auto"><TextBlock Text="{Binding DisplayName}" FontSize="18" FontWeight="SemiBold" Foreground="#F4F7FA" /><Border Grid.Column="1" Background="#243244" CornerRadius="12" Padding="10,3" Margin="10,0,0,0"><TextBlock Text="{Binding State}" Foreground="#62D6A5" /></Border></Grid><TextBlock Text="{Binding VersionDisplay}" Foreground="#BFD7FF" /><TextBlock Text="{Binding Status}" Foreground="#9BA7B6" TextWrapping="Wrap" /><TextBlock Text="{Binding Endpoint}" Foreground="#657181" /><TextBlock Text="{Binding ActiveModels}" Foreground="#DCE3EA" TextWrapping="Wrap" /></StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center"><Button Content="Start" IsEnabled="{Binding CanStart}" Click="OnStartRuntimeClicked" /><Button Content="Stop" IsEnabled="{Binding CanStop}" Click="OnStopRuntimeClicked" /><Button Content="Restart" IsEnabled="{Binding CanRestart}" Click="OnRestartRuntimeClicked" /></StackPanel>
+              </Grid></Border>
+            </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
           </StackPanel>
         </ScrollViewer>
       </TabItem>
@@ -187,8 +285,8 @@
           </Grid>
           <TextBlock Grid.Row="1" Text="{Binding SelectedCard.DisplayValue}" FontSize="42" FontWeight="Bold" Foreground="#F4F7FA" Margin="0,18,0,0" />
           <TextBlock Grid.Row="2" Text="{Binding SelectedCard.DetailSummary}" FontSize="14" Foreground="#C6D0DC" TextWrapping="Wrap" Margin="0,10,0,0" />
-          <local:Sparkline Grid.Row="3" Height="210" Margin="0,20,0,0" Values="{Binding SelectedCard.History}" Timestamps="{Binding SelectedCard.Timestamps}" Stroke="{Binding SelectedCard.Accent}" />
-          <TextBlock Grid.Row="4" Text="{Binding SelectedCard.Source}" FontSize="10" Foreground="#62D6A5" Margin="0,12,0,0" />
+          <local:Sparkline Grid.Row="3" Height="210" Margin="0,20,0,0" Values="{Binding SelectedCard.History}" Timestamps="{Binding SelectedCard.Timestamps}" Stroke="{Binding SelectedCard.Accent}" Unit="{Binding SelectedCard.Unit}" ShowValueAxis="True" />
+          <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8" Margin="0,12,0,0"><TextBlock Text="{Binding SelectedCard.Source}" FontSize="10" Foreground="#62D6A5" VerticalAlignment="Center" /><Button Content="Open independent window ↗" Click="OnPopoutSelectedMetricClicked" /></StackPanel>
         </Grid>
       </Border>
     </Border>

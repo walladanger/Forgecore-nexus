@@ -7,7 +7,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$version = '0.5.0'
+$version = '0.5.1'
 $releaseName = "ForgeCore-Nexus-$version"
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $releaseRoot = Split-Path -Parent $projectRoot
@@ -20,7 +20,7 @@ $appProject = Join-Path $projectRoot 'src\ForgeCore.Nexus.App\ForgeCore.Nexus.Ap
 $expectedExecutable = Join-Path $publishRoot "$releaseName.exe"
 
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
-    throw '.NET 8 SDK is required. Run Setup-ForgeCore-Nexus-0.5.0-Development.ps1 first.'
+    throw '.NET 8 SDK is required. Run Setup-ForgeCore-Nexus-0.5.1-Development.ps1 first.'
 }
 
 $installedSdks = & dotnet --list-sdks

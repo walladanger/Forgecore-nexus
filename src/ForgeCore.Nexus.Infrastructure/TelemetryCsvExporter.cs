@@ -14,7 +14,7 @@ public sealed class TelemetryCsvExporter(SqliteTelemetryRepository repository)
         var rows = await repository.ReadExportRowsAsync(cancellationToken).ConfigureAwait(false);
         var path = Path.Combine(
             outputDirectory,
-            $"ForgeCore-Nexus-0.5.0-Telemetry-{DateTimeOffset.Now:yyyyMMdd-HHmmss-fff}.csv");
+            $"ForgeCore-Nexus-0.5.1-Telemetry-{DateTimeOffset.Now:yyyyMMdd-HHmmss-fff}.csv");
 
         await using var stream = new FileStream(
             path,
