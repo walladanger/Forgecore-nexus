@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-and-test:
@@ -51,13 +51,21 @@ jobs:
           Copy-Item VERSION Artifacts/ForgeCore-Nexus-0.5.0-Windows-x64/VERSION
           Copy-Item docs Artifacts/ForgeCore-Nexus-0.5.0-Windows-x64/docs -Recurse
 
-      - name: Upload ForgeCore Nexus 0.5.0 Windows app
-        uses: actions/upload-artifact@v4
-        with:
-          name: ForgeCore-Nexus-0.5.0-Windows-x64
-          path: Artifacts/ForgeCore-Nexus-0.5.0-Windows-x64
-          if-no-files-found: error
-          retention-days: 30
+      - name: Create ForgeCore Nexus 0.5.0 release ZIP
+        shell: pwsh
+        run: Compress-Archive -Path Artifacts/ForgeCore-Nexus-0.5.0-Windows-x64/* -DestinationPath Artifacts/ForgeCore-Nexus-0.5.0-Windows-x64.zip -CompressionLevel Optimal
+
+      - name: Publish ForgeCore Nexus 0.5.0 prerelease
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $asset = 'Artifacts/ForgeCore-Nexus-0.5.0-Windows-x64.zip'
+          if (gh release view v0.5.0 --repo $env:GITHUB_REPOSITORY 2>$null) {
+            gh release upload v0.5.0 $asset --clobber --repo $env:GITHUB_REPOSITORY
+          } else {
+            gh release create v0.5.0 $asset --target $env:GITHUB_SHA --title 'ForgeCore Nexus 0.5.0' --notes-file docs/RELEASE_0.5.0.md --prerelease --repo $env:GITHUB_REPOSITORY
+          }
 
       - name: Preserve test results
         if: always()

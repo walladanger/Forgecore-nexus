@@ -20,4 +20,4 @@ The release does not change drivers, GPU settings, Windows services, Ollama sett
 
 ## Verification gate
 
-The GitHub Windows workflow restores, builds with warnings treated as errors, runs the full xUnit suite, publishes a self-contained `win-x64` app, and uploads `ForgeCore-Nexus-0.5.0-Windows-x64` as the release artifact. Live dual-RTX-3090 acceptance still requires running the artifact on Warwick's desktop.
+The GitHub Windows workflow restores, builds with warnings treated as errors, runs the full xUnit suite, publishes a self-contained `win-x64` app, and attaches `ForgeCore-Nexus-0.5.0-Windows-x64.zip` to the matching `v0.5.0` prerelease. Live dual-RTX-3090 acceptance still requires running the release on Warwick's desktop.
