@@ -13,7 +13,7 @@ $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$releaseName = "ForgeCore-Nexus-0.5.0"
+$releaseName = "ForgeCore-Nexus-0.5.1"
 $debugRoot = if (Test-Path "D:\") {
     Join-Path "D:\DEBUGGING LOGS" $releaseName
 } else {
@@ -125,7 +125,7 @@ try {
     }
 
     @(
-        "ForgeCore Nexus 0.5.0 development setup report"
+        "ForgeCore Nexus 0.5.1 development setup report"
         "Generated: $(Get-Date -Format o)"
         "Project folder: $projectRoot"
         ""
@@ -144,7 +144,7 @@ try {
     Write-Host "Report: $report"
     Write-Host "Log: $log"
     Write-Host ""
-    Write-Host "Next: run Verify-ForgeCore-Nexus-0.5.0-Development.ps1"
+    Write-Host "Next: run Verify-ForgeCore-Nexus-0.5.1-Development.ps1"
 }
 catch {
     Write-Host ""

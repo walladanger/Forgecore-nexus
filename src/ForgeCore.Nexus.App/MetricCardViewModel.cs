@@ -12,7 +12,8 @@ public sealed class MetricCardViewModel(
     string category,
     string accent,
     string plainEnglish,
-    string whyItMatters) : ObservableObject
+    string whyItMatters,
+    IReadOnlyList<HardwarePropertyViewModel> deviceProperties) : ObservableObject
 {
     private double? _value;
     private string _source = "WAITING";
@@ -30,6 +31,7 @@ public sealed class MetricCardViewModel(
     public IBrush AccentBrush { get; } = Brush.Parse(accent);
     public string PlainEnglish { get; } = plainEnglish;
     public string WhyItMatters { get; } = whyItMatters;
+    public IReadOnlyList<HardwarePropertyViewModel> DeviceProperties { get; } = deviceProperties;
     public string DisplayValue => _value is null ? "--" : $"{_value:0.##} {Unit}";
     public string Source => _source;
     public IReadOnlyList<double> History => _history;

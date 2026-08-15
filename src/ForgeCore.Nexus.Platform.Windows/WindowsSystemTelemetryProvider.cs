@@ -55,18 +55,11 @@ public sealed partial class WindowsSystemTelemetryProvider
             new(
                 CpuDevice,
                 HardwareDeviceKind.Cpu,
-                new Dictionary<string, string>(StringComparer.Ordinal)
-                {
-                    ["logicalProcessors"] = Environment.ProcessorCount.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    ["architecture"] = RuntimeInformation.ProcessArchitecture.ToString()
-                }),
+                ReadCpuProperties()),
             new(
                 MemoryDevice,
                 HardwareDeviceKind.Memory,
-                new Dictionary<string, string>(StringComparer.Ordinal)
-                {
-                    ["totalBytes"] = ReadMemoryStatus().TotalPhysical.ToString(System.Globalization.CultureInfo.InvariantCulture)
-                })
+                ReadMemoryProperties())
         };
 
         foreach (var drive in DriveInfo.GetDrives())
@@ -91,7 +84,9 @@ public sealed partial class WindowsSystemTelemetryProvider
                     ["format"] = drive.DriveFormat,
                     ["driveType"] = drive.DriveType.ToString(),
                     ["totalBytes"] = drive.TotalSize.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    ["availableBytes"] = drive.AvailableFreeSpace.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    ["availableBytes"] = drive.AvailableFreeSpace.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    ["usedBytes"] = (drive.TotalSize - drive.AvailableFreeSpace).ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    ["usedPercent"] = (100d * (drive.TotalSize - drive.AvailableFreeSpace) / drive.TotalSize).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
                 }));
         }
 
@@ -200,6 +195,36 @@ public sealed partial class WindowsSystemTelemetryProvider
     {
         using var key = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0");
         return key?.GetValue("VendorIdentifier") as string ?? "Unknown";
+    }
+
+    private static Dictionary<string, string> ReadCpuProperties()
+    {
+        using var key = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0");
+        var properties = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["architecture"] = RuntimeInformation.ProcessArchitecture.ToString(),
+            ["logicalProcessors"] = Environment.ProcessorCount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["identifier"] = key?.GetValue("Identifier")?.ToString() ?? "Unavailable",
+            ["processorName"] = key?.GetValue("ProcessorNameString")?.ToString()?.Trim() ?? "Unavailable",
+            ["vendor"] = key?.GetValue("VendorIdentifier")?.ToString() ?? "Unavailable"
+        };
+        if (key?.GetValue("~MHz") is int clockMhz)
+        {
+            properties["reportedClockMHz"] = clockMhz.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+        return properties;
+    }
+
+    private static Dictionary<string, string> ReadMemoryProperties()
+    {
+        var memory = ReadMemoryStatus();
+        return new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["totalBytes"] = memory.TotalPhysical.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["availableBytes"] = memory.AvailablePhysical.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["usedBytes"] = (memory.TotalPhysical - memory.AvailablePhysical).ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["memoryLoadPercent"] = memory.MemoryLoad.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        };
     }
 
     private static DeviceIdentity CreateDevice(string stableId, string displayName, string vendor) =>

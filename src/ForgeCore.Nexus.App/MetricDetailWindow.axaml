@@ -1,0 +1,49 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:ForgeCore.Nexus.App"
+        x:Class="ForgeCore.Nexus.App.MetricDetailWindow"
+        Title="ForgeCore Nexus 0.5.1 metric"
+        Width="980" Height="680" MinWidth="700" MinHeight="480"
+        Background="#0C1016">
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="24">
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel>
+        <TextBlock Text="{Binding Card.DetailTitle}" FontSize="12" FontWeight="SemiBold" Foreground="{Binding Card.AccentBrush}" />
+        <TextBlock Text="{Binding Card.DeviceName}" FontSize="25" FontWeight="Bold" Foreground="#F4F7FA" Margin="0,5,0,0" />
+        <TextBlock Text="{Binding Card.DetailSummary}" FontSize="12" Foreground="#9BA7B6" TextWrapping="Wrap" Margin="0,5,0,0" />
+      </StackPanel>
+      <TextBlock Grid.Column="1" Text="{Binding Card.DisplayValue}" FontSize="34" FontWeight="Bold" Foreground="#F4F7FA" VerticalAlignment="Center" />
+    </Grid>
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="9" Margin="0,18,0,12">
+      <Button Content="{Binding PauseLabel}" Click="OnPauseClicked" />
+      <Button Content="Export CSV" Click="OnExportCsvClicked" />
+      <Button Content="Export JSON" Click="OnExportJsonClicked" />
+      <TextBlock Text="Live range: last 45 samples" Foreground="#657181" VerticalAlignment="Center" Margin="8,0,0,0" />
+    </StackPanel>
+    <Border Grid.Row="2" Classes="group-card">
+      <local:Sparkline Values="{Binding History}" Timestamps="{Binding Timestamps}"
+                       Stroke="{Binding Card.Accent}" Unit="{Binding Card.Unit}"
+                       ShowValueAxis="True" TimeAxisMode="ActualClock" />
+    </Border>
+    <Grid Grid.Row="3" ColumnDefinitions="*,*" Margin="0,14,0,0">
+      <StackPanel>
+        <TextBlock Text="HARDWARE DETAILS" Classes="summary-label" />
+        <ItemsControl ItemsSource="{Binding Card.DeviceProperties}" Margin="0,6,18,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Grid ColumnDefinitions="160,*" Margin="0,2">
+                <TextBlock Text="{Binding Name}" Foreground="#9BA7B6" />
+                <TextBlock Grid.Column="1" Text="{Binding Value}" Foreground="#DCE3EA" TextWrapping="Wrap" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+      <StackPanel Grid.Column="1">
+        <TextBlock Text="PROVENANCE" Classes="summary-label" />
+        <TextBlock Text="{Binding Card.Source}" Foreground="#62D6A5" Margin="0,6,0,0" />
+        <TextBlock Text="Horizontal axis: local clock time · Vertical axis: measured value and unit" Foreground="#9BA7B6" TextWrapping="Wrap" Margin="0,8,0,0" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

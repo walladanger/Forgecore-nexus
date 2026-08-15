@@ -32,6 +32,12 @@ public sealed class Sparkline : Control
     public static readonly StyledProperty<SparklineTimeAxisMode> TimeAxisModeProperty =
         AvaloniaProperty.Register<Sparkline, SparklineTimeAxisMode>(nameof(TimeAxisMode), SparklineTimeAxisMode.ActualClock);
 
+    public static readonly StyledProperty<bool> ShowValueAxisProperty =
+        AvaloniaProperty.Register<Sparkline, bool>(nameof(ShowValueAxis));
+
+    public static readonly StyledProperty<string> UnitProperty =
+        AvaloniaProperty.Register<Sparkline, string>(nameof(Unit), string.Empty);
+
     static Sparkline()
     {
         AffectsRender<Sparkline>(
@@ -40,7 +46,9 @@ public sealed class Sparkline : Control
             StrokeColorsProperty,
             TimestampsProperty,
             StrokeProperty,
-            TimeAxisModeProperty);
+            TimeAxisModeProperty,
+            ShowValueAxisProperty,
+            UnitProperty);
     }
 
     public IReadOnlyList<double>? Values
@@ -79,6 +87,18 @@ public sealed class Sparkline : Control
         set => SetValue(TimeAxisModeProperty, value);
     }
 
+    public bool ShowValueAxis
+    {
+        get => GetValue(ShowValueAxisProperty);
+        set => SetValue(ShowValueAxisProperty, value);
+    }
+
+    public string Unit
+    {
+        get => GetValue(UnitProperty);
+        set => SetValue(UnitProperty, value);
+    }
+
     public override void Render(DrawingContext context)
     {
         base.Render(context);
@@ -93,7 +113,9 @@ public sealed class Sparkline : Control
             return;
         }
 
-        var plotHeight = TimeAxisMode == SparklineTimeAxisMode.Hidden ? Bounds.Height : Math.Max(Bounds.Height - 18, 12);
+        var left = ShowValueAxis ? 58d : 0d;
+        var plotWidth = Math.Max(Bounds.Width - left, 1);
+        var plotHeight = TimeAxisMode == SparklineTimeAxisMode.Hidden ? Bounds.Height : Math.Max(Bounds.Height - 22, 12);
         var axisTop = plotHeight + 4;
         var minimum = series.SelectMany(values => values).Min();
         var maximum = series.SelectMany(values => values).Max();
@@ -112,17 +134,17 @@ public sealed class Sparkline : Control
             }
         }
 
-        DrawTimeAxis(context, series.Max(values => values.Count), plotHeight, axisTop);
+        DrawAxes(context, series.Max(values => values.Count), left, plotWidth, plotHeight, axisTop, minimum, maximum);
 
         Point PointFor(IReadOnlyList<double> values, int index)
         {
-            var x = index * Bounds.Width / (values.Count - 1);
+            var x = left + index * plotWidth / (values.Count - 1);
             var y = plotHeight - ((values[index] - minimum) / range * plotHeight);
             return new Point(x, y);
         }
     }
 
-    private void DrawTimeAxis(DrawingContext context, int pointCount, double plotHeight, double axisTop)
+    private void DrawAxes(DrawingContext context, int pointCount, double left, double plotWidth, double plotHeight, double axisTop, double minimum, double maximum)
     {
         if (TimeAxisMode == SparklineTimeAxisMode.Hidden || pointCount <= 1)
         {
@@ -133,11 +155,19 @@ public sealed class Sparkline : Control
         var tickPen = new Pen(Brush.Parse("#465365"), 1);
         var textBrush = Brush.Parse("#BFD7FF");
         var typeface = new Typeface("Segoe UI");
-        context.DrawLine(axisPen, new Point(0, plotHeight), new Point(Bounds.Width, plotHeight));
+        context.DrawLine(axisPen, new Point(left, plotHeight), new Point(left + plotWidth, plotHeight));
+        if (ShowValueAxis)
+        {
+            context.DrawLine(axisPen, new Point(left, 0), new Point(left, plotHeight));
+            DrawValueLabel(context, maximum, 0, textBrush, typeface);
+            DrawValueLabel(context, (minimum + maximum) / 2, Math.Max(plotHeight / 2 - 7, 0), textBrush, typeface);
+            DrawValueLabel(context, minimum, Math.Max(plotHeight - 14, 0), textBrush, typeface);
+            context.DrawLine(tickPen, new Point(left, plotHeight / 2), new Point(left + plotWidth, plotHeight / 2));
+        }
 
         foreach (var position in TickPositions(pointCount))
         {
-            var x = position * Bounds.Width / (pointCount - 1);
+            var x = left + position * plotWidth / (pointCount - 1);
             context.DrawLine(tickPen, new Point(x, plotHeight), new Point(x, plotHeight + 5));
 
             var label = LabelFor(position, pointCount);
@@ -149,12 +179,20 @@ public sealed class Sparkline : Control
                 10,
                 textBrush);
             var textX = position == 0
-                ? 0
+                ? left
                 : position == pointCount - 1
-                    ? Bounds.Width - text.Width
+                    ? left + plotWidth - text.Width
                     : x - text.Width / 2;
-            context.DrawText(text, new Point(Math.Clamp(textX, 0, Math.Max(Bounds.Width - text.Width, 0)), axisTop));
+            context.DrawText(text, new Point(Math.Clamp(textX, left, Math.Max(left + plotWidth - text.Width, left)), axisTop));
         }
+    }
+
+    private void DrawValueLabel(DrawingContext context, double value, double y, IBrush brush, Typeface typeface)
+    {
+        var label = string.IsNullOrWhiteSpace(Unit) ? $"{value:0.##}" : $"{value:0.##} {Unit}";
+        var text = new FormattedText(label, System.Globalization.CultureInfo.CurrentCulture,
+            FlowDirection.LeftToRight, typeface, 10, brush);
+        context.DrawText(text, new Point(Math.Max(54 - text.Width, 0), y));
     }
 
     private string LabelFor(int position, int pointCount)
