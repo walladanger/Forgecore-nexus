@@ -56,6 +56,7 @@ jobs:
         run: Compress-Archive -Path Artifacts/ForgeCore-Nexus-0.5.1-Windows-x64/* -DestinationPath Artifacts/ForgeCore-Nexus-0.5.1-Windows-x64.zip -CompressionLevel Optimal
 
       - name: Preserve Windows x64 package
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: ForgeCore-Nexus-0.5.1-Windows-x64
@@ -84,3 +85,4 @@ jobs:
           path: TestResults
           if-no-files-found: warn
           retention-days: 14
+
