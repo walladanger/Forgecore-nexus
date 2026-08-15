@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using Microsoft.Extensions.Logging;
 
 namespace ForgeCore.Nexus.App.Logging;
@@ -40,7 +41,7 @@ internal sealed class FileLoggerProvider : ILoggerProvider
 
             try
             {
-                File.AppendAllText(_filePath, line + Environment.NewLine);
+                File.AppendAllText(_filePath, line + Environment.NewLine, Encoding.UTF8);
             }
             catch (IOException)
             {
@@ -56,7 +57,7 @@ internal sealed class FileLoggerProvider : ILoggerProvider
         public IDisposable? BeginScope<TState>(TState state)
             where TState : notnull => NullScope.Instance;
 
-        public bool IsEnabled(LogLevel logLevel) => logLevel >= LogLevel.Information && logLevel != LogLevel.None;
+        public bool IsEnabled(LogLevel logLevel) => logLevel >= LogLevel.Trace && logLevel != LogLevel.None;
 
         public void Log<TState>(
             LogLevel logLevel,

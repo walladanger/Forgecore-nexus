@@ -20,7 +20,7 @@ public sealed class ResilientTelemetryProviderTests
             TelemetryRequest.Every(TimeSpan.FromSeconds(1)),
             CancellationToken.None);
 
-        Assert.Equal(4, samples.Count);
+        Assert.Equal(6, samples.Count);
         Assert.Contains(
             provider.ProviderStatuses,
             status => status.ProviderName == failure.Name && !status.IsAvailable);

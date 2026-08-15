@@ -72,8 +72,8 @@ Run on Windows:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
-.\scripts\Verify-ForgeCore-Nexus-Development.ps1
-.\scripts\Build-Test-ForgeCore-Nexus.ps1
+.\scripts\Verify-ForgeCore-Nexus-0.5.0-Development.ps1
+.\scripts\Build-Package-ForgeCore-Nexus-0.5.0.ps1
 ```
 
 No live adapter should be added until the sandbox success, readback-mismatch,

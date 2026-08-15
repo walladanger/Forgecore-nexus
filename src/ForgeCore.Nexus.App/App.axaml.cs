@@ -16,13 +16,6 @@ public sealed partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = Services.GetRequiredService<MainWindow>();
-            desktop.Exit += (_, _) =>
-            {
-                if (Services is IDisposable disposable)
-                {
-                    disposable.Dispose();
-                }
-            };
         }
 
         base.OnFrameworkInitializationCompleted();

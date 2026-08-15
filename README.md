@@ -1,12 +1,12 @@
-# ForgeCore Nexus
+# ForgeCore Nexus 0.5.0
 
 **ForgeCore Foundry — Build. Measure. Optimize.**
 
 ForgeCore Nexus is the central desktop application for discovering, monitoring, benchmarking, validating, and optimizing local-AI hardware, models, runtimes, agents, MCP servers, and skills.
 
-This repository contains the Phase 0 foundation, development milestone 2
-(roadmap Phase 1: read-only monitoring and discovery), and the Stage 2 safe
-configuration foundation:
+Version 0.5.0 is an operational Windows beta built on the Phase 0 foundation,
+read-only monitoring milestone, Stage 2 safe configuration foundation, and the
+first seven-family benchmark wave:
 
 - C# and .NET 8
 - Avalonia desktop UI with MVVM-style view models
@@ -14,6 +14,7 @@ configuration foundation:
 - Read-only NVIDIA multi-GPU discovery and telemetry through `nvidia-smi`
 - GPU utilization, VRAM, temperature, clocks, board power, and PCIe link reporting
 - Dynamic metric cards with short history sparklines
+- Multi-device overlay graphs with real local clock labels and per-device details
 - Resilient provider isolation so one failed collector does not stop monitoring
 - SQLite telemetry history and CSV export
 - Independent compact telemetry widget
@@ -29,6 +30,8 @@ configuration foundation:
 - Windows and Linux platform boundaries
 - NVIDIA, AMD, runtime, agent, power, benchmark, and plugin project boundaries
 - xUnit tests for telemetry, cancellation, configuration states, and SQLite round trips
+- Seven benchmark families with warm-ups, repeatability statistics, and confidence scoring
+- Verbose logging before UI load through shutdown and diagnostic ZIP export
 
 The monitoring milestone reads operating-system counters, invokes NVIDIA's
 read-only query interface, and performs local Ollama GET requests. Stage 2 adds a
@@ -36,25 +39,36 @@ configuration engine, but the only enabled adapter writes to a Nexus-owned
 sandbox file. It does not yet modify Ollama, Codex, GPU, service, driver, or
 Windows settings.
 
+## Canonical Windows folders
+
+- Project: `D:\CODING PROJECTS\ForgeCore-Nexus-0.5.0`
+- Working source: `ForgeCore-Nexus-0.5.0-Working-App`
+- Supplemental/history: `ForgeCore-Nexus-0.5.0-Supplemental-History`
+- Logs: `D:\DEBUGGING LOGS\ForgeCore-Nexus-0.5.0`
+
+Run `Consolidate-ForgeCore-Nexus-0.5.0.ps1` from the release folder to create the
+canonical structure and copy recoverable legacy ForgeCore material into the
+supplemental-history area without deleting the originals.
+
 ## Build on Windows
 
 From PowerShell in this folder:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
-.\scripts\Build-Test-ForgeCore-Nexus.ps1
+.\scripts\Build-Package-ForgeCore-Nexus-0.5.0.ps1
 ```
 
 To launch after a successful build and test run:
 
 ```powershell
-.\scripts\Build-Test-ForgeCore-Nexus.ps1 -RunApp
+.\scripts\Build-Package-ForgeCore-Nexus-0.5.0.ps1 -RunApp
 ```
 
 If .NET 8 is missing, first run:
 
 ```powershell
-.\scripts\Setup-ForgeCore-Nexus-Development.ps1 -InstallVisualStudio:$false
+.\scripts\Setup-ForgeCore-Nexus-0.5.0-Development.ps1 -InstallVisualStudio:$false
 ```
 
 Visual Studio is optional. The solution can be built entirely from PowerShell and opened in Visual Studio later.
@@ -67,3 +81,6 @@ Visual Studio is optional. The solution can be built entirely from PowerShell an
 - `docs/METRICS_CATALOG.md`
 - `docs/IMPLEMENTATION_STATUS.md`
 - `docs/STAGE_2_SAFE_CONFIGURATION.md`
+- `docs/BENCHMARK_IMPLEMENTATION.md`
+- `docs/FOLDER_AND_LOG_LAYOUT_0.5.0.md`
+- `docs/RELEASE_0.5.0.md`

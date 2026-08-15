@@ -121,9 +121,9 @@ Run:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
-.\scripts\Verify-ForgeCore-Nexus-Development.ps1
-.\scripts\Build-Test-ForgeCore-Nexus.ps1
-.\scripts\Build-Test-ForgeCore-Nexus.ps1 -RunApp
+.\scripts\Verify-ForgeCore-Nexus-0.5.0-Development.ps1
+.\scripts\Build-Package-ForgeCore-Nexus-0.5.0.ps1
+.\scripts\Build-Package-ForgeCore-Nexus-0.5.0.ps1 -RunApp
 ```
 
 ## Expected Windows result
